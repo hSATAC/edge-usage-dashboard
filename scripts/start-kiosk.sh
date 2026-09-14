@@ -15,6 +15,7 @@ H="$(cfg display.height)"; H="${H:-720}"
 CHROME="$(cfg display.chrome)"; CHROME="${CHROME:-/Applications/Google Chrome.app/Contents/MacOS/Google Chrome}"
 PROFILE="${EDGE_DASHBOARD_PROFILE:-$HOME/Library/Application Support/edge-usage-dashboard/chrome-profile}"
 URL="http://$HOST:$PORT/"
+[ -x "$CHROME" ] || { echo "Chrome not found at $CHROME (set display.chrome in config.json)" >&2; exit 1; }
 
 # Wait for the collector (up to 60 s), then for the display to be present (up to 60 s).
 i=0; until curl -sf "${URL}health" >/dev/null 2>&1 || [ $i -ge 60 ]; do sleep 1; i=$((i+1)); done

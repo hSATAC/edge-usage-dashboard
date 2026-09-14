@@ -15,6 +15,7 @@ export class CodexClient {
   #pending = new Map();
   #ready = Promise.reject(new Error("codex app-server not started"));
   #stopped = false;
+  #restartTimer = null;
   /** Called with a normalized snapshot whenever the server pushes account/rateLimits/updated. */
   onRateLimits = null;
 
@@ -30,6 +31,7 @@ export class CodexClient {
 
   stop() {
     this.#stopped = true;
+    clearTimeout(this.#restartTimer);
     this.#child?.kill();
   }
 
@@ -43,20 +45,30 @@ export class CodexClient {
     this.#child = child;
     readline.createInterface({ input: child.stdout }).on("line", (line) => this.#onLine(line));
     child.stderr.on("data", (chunk) => process.stderr.write(`[codex] ${chunk}`));
-    child.on("error", (err) => console.error(`codex app-server failed to start: ${err.message}`));
-    child.on("exit", (code) => {
-      this.#child = null;
-      this.#failPending(new Error(`codex app-server exited (${code})`));
-      this.#ready = Promise.reject(new Error("codex app-server not running"));
-      this.#ready.catch(() => {});
-      if (this.#stopped) return;
-      console.error(`codex app-server exited (${code}); restarting in ${RESTART_DELAY_MS / 1000}s`);
-      setTimeout(() => this.#spawn(), RESTART_DELAY_MS);
-    });
+    // Node emits "error" (and not always "exit") when the binary cannot be spawned, so both paths lead to a restart.
+    child.on("error", (err) => this.#onDown(child, `failed to start: ${err.message}`));
+    child.on("exit", (code) => this.#onDown(child, `exited (${code})`));
     this.#ready = this.#request("initialize", {
       clientInfo: { name: "edge-usage-dashboard", version: "0.1.0" },
     }).then(() => this.#send({ jsonrpc: "2.0", method: "initialized", params: {} }));
-    this.#ready.catch((err) => console.error(`codex initialize failed: ${err.message}`));
+    this.#ready.catch((err) => {
+      console.error(`codex initialize failed: ${err.message}`);
+      child.kill(); // a hung server is restarted through the exit path
+    });
+  }
+
+  #onDown(child, reason) {
+    if (this.#child !== child) return; // already handled (error followed by exit, or a newer child)
+    this.#child = null;
+    this.#failPending(new Error(`codex app-server ${reason}`));
+    this.#ready = Promise.reject(new Error("codex app-server not running"));
+    this.#ready.catch(() => {});
+    if (this.#stopped || this.#restartTimer) return;
+    console.error(`codex app-server ${reason}; restarting in ${RESTART_DELAY_MS / 1000}s`);
+    this.#restartTimer = setTimeout(() => {
+      this.#restartTimer = null;
+      this.#spawn();
+    }, RESTART_DELAY_MS);
   }
 
   #onLine(line) {

@@ -8,6 +8,7 @@ const ICON = {
   alert: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 14.2 13H1.8L8 2.2Z"/><path d="M8 6.4v3.2M8 11.6v.2"/></svg>',
   reset: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 1 1.9 4.6"/><path d="M3.5 15v-4h4"/></svg>',
 };
+const STALE_ACCOUNT_MS = 15 * 60_000; // cswap may serve an old cache while it backs off; flag data older than this
 const PLAN_NAMES = { free: "Free", go: "Go", plus: "Plus", pro: "Pro", prolite: "Pro Lite", team: "Team", business: "Business", enterprise: "Enterprise", edu: "Edu" };
 
 let state = null;
@@ -35,6 +36,13 @@ function countdown(iso, now) {
   if (d > 0) return `${d}d ${h % 24}h`;
   if (h > 0) return `${h}h ${m % 60}m`;
   return `${m}m`;
+}
+
+/** "23m" / "2h 5m" since the given time. */
+function ageText(iso, now) {
+  const m = Math.floor((now - new Date(iso)) / 60_000);
+  const h = Math.floor(m / 60);
+  return h > 0 ? `${h}h ${m % 60}m` : `${m}m`;
 }
 
 /** Fraction of the window already elapsed, from its reset time and duration. */
@@ -125,11 +133,12 @@ function smallRow(label, w, now) {
 function claudeCard(a, now) {
   const scoped = a.scoped.map((s) => row(`Weekly · ${s.name}`, s, now)).join("");
   const error = a.status && a.status !== "ok" ? `<div class="error">${escapeHtml(a.status)}</div>` : "";
+  const stale = a.fetchedAt && now - new Date(a.fetchedAt) > STALE_ACCOUNT_MS ? `<span class="age">data ${ageText(a.fetchedAt, now)} old</span>` : "";
   return `
     <section class="card claude">
       <div class="card-head">
         <div class="card-title"><span class="dot"></span><span class="provider">Claude</span><span class="account">${escapeHtml(a.label)}</span></div>
-        ${a.plan ? `<span class="badge">${escapeHtml(a.plan)}</span>` : ""}
+        <div class="card-side">${stale}${a.plan ? `<span class="badge">${escapeHtml(a.plan)}</span>` : ""}</div>
       </div>
       ${error}
       ${row("Session · 5h", a.session, now)}

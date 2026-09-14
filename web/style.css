@@ -52,6 +52,8 @@ body { font-family: var(--sans); color: var(--ink); }
 .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); position: relative; top: -2px; }
 .provider { font-size: 21px; color: var(--ink-3); font-weight: 500; }
 .account { font-size: 34px; font-weight: 600; letter-spacing: -0.02em; }
+.card-side { display: flex; align-items: center; gap: 14px; }
+.age { font-size: 19px; color: var(--warning); white-space: nowrap; }
 .badge {
   font-size: 19px; color: #aab0bb; border: 1px solid rgba(255, 255, 255, 0.10);
   padding: 7px 14px; border-radius: 999px; white-space: nowrap;

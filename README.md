@@ -38,9 +38,12 @@ Hammerspoon watches the display set: it opens the kiosk when the EDGE appears an
 
 ```sh
 cp config.example.json config.json   # edit labels and plan text
-node collector/server.js             # http://127.0.0.1:8790/
-scripts/start-kiosk.sh               # opens Chrome kiosk on the 2560x720 display
+node collector/server.js             # http://127.0.0.1:8790/  (stays in the foreground)
+scripts/start-kiosk.sh               # in another terminal: opens Chrome kiosk on the 2560x720 display
 ```
+
+If the kiosk shows a "site can't be reached" page, the collector is not
+running: the page is served by the collector itself.
 
 `config.json` keys:
 
@@ -66,7 +69,7 @@ scripts/install-launchd.sh --uninstall
 
 Logs go to `~/Library/Logs/edge-usage-dashboard/collector.log`.
 
-Kiosk: one line in `~/.hammerspoon/init.lua`.
+Kiosk: one line in `~/.hammerspoon/init.lua` (adjust the path to where you cloned the repo).
 
 ```lua
 edgeKiosk = dofile(os.getenv("HOME") .. "/projects/edge-usage-dashboard/hammerspoon/edge-kiosk.lua").start()
@@ -118,13 +121,18 @@ re-checks, and `hs -c "edgeKiosk.stopKiosk()"` closes the kiosk.
 
 Errors from either source are reported next to the last good data, never in
 place of it. The page shows an amber "updated … · cswap error" marker when a
-source fails or the data is older than three refresh intervals.
+source fails or the collector has not produced data for three refresh
+intervals, and a "data 23m old" note on a Claude card when cswap has been
+serving the same reading for more than 15 minutes (it backs off after a 429).
 
 ## Layout
 
 The page is authored at 2560x720 (1x; the EDGE has no usable HiDPI mode on
 macOS) and scales to fit any other viewport, so it also works in a normal
-browser window. `mockups/` holds the design artboards it was built from.
+browser window. `mockups/` holds the design artboards it was built from; they
+are Claude Design canvas files, and the `./support.js` they reference is that
+editor's runtime, so a browser logs a missing-script error but still renders
+them.
 
 ## Notes
 

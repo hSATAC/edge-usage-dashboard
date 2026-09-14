@@ -64,7 +64,12 @@ function log(msg) {
 }
 
 function serveStatic(urlPath, res) {
-  const rel = urlPath === "/" ? "/index.html" : decodeURIComponent(urlPath);
+  let rel;
+  try {
+    rel = urlPath === "/" ? "/index.html" : decodeURIComponent(urlPath);
+  } catch {
+    return send(res, 400, "bad request");
+  }
   const file = path.normalize(path.join(WEB_DIR, rel));
   if (!file.startsWith(WEB_DIR + path.sep)) return send(res, 403, "forbidden");
   stat(file)

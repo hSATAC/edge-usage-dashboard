@@ -17,7 +17,9 @@ fi
 
 NODE="$(command -v node)" || { echo "node not found on PATH" >&2; exit 1; }
 mkdir -p "$AGENTS" "$LOGS"
-sed -e "s|__ROOT__|$ROOT|g" -e "s|__NODE__|$NODE|g" -e "s|__LOGS__|$LOGS|g" -e "s|__PATH__|$PATH|g" \
+# Values go into XML text through a sed replacement: escape XML first, then sed's special characters.
+esc() { printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' | sed -e 's/[|\\&]/\\&/g'; }
+sed -e "s|__ROOT__|$(esc "$ROOT")|g" -e "s|__NODE__|$(esc "$NODE")|g" -e "s|__LOGS__|$(esc "$LOGS")|g" -e "s|__PATH__|$(esc "$PATH")|g" \
   "$ROOT/launchd/$LABEL.plist" > "$TARGET"
 launchctl bootout "$DOMAIN/$LABEL" 2>/dev/null || true
 launchctl bootstrap "$DOMAIN" "$TARGET"

@@ -61,12 +61,17 @@ end
 --- Bring the kiosk in line with the current display set.
 function M.reconcile()
   local present, running = M.edgeScreen() ~= nil, M.isRunning()
-  if present and not running then
+  local starting = M.task ~= nil and M.task:isRunning()          -- start-kiosk.sh still waiting for collector/display
+  if present and not running and not starting then
     M.startKiosk()
-  elseif not present and running then
-    M.stopKiosk()
+  elseif not present then
+    if starting then
+      log.i("display gone while the kiosk was starting; cancelling")
+      M.task:terminate()
+    end
+    if running then M.stopKiosk() end
   else
-    log.d(string.format("nothing to do (display=%s kiosk=%s)", tostring(present), tostring(running)))
+    log.d(string.format("nothing to do (display=%s kiosk=%s starting=%s)", tostring(present), tostring(running), tostring(starting)))
   end
 end
 
