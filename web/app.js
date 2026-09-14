@@ -137,7 +137,10 @@ function claudeCard(a, now) {
   return `
     <section class="card claude">
       <div class="card-head">
-        <div class="card-title"><span class="dot"></span><span class="provider">Claude</span><span class="account">${escapeHtml(a.label)}</span></div>
+        <div class="card-title">
+          <span class="dot${a.active ? "" : " hollow"}"></span><span class="provider">Claude</span><span class="account">${escapeHtml(a.label)}</span>
+          ${a.active ? `<span class="active-tag">active</span>` : ""}
+        </div>
         <div class="card-side">${stale}${a.plan ? `<span class="badge">${escapeHtml(a.plan)}</span>` : ""}</div>
       </div>
       ${error}

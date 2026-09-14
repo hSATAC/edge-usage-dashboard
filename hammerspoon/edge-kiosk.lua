@@ -58,6 +58,20 @@ function M.stopKiosk()
   hs.execute("pkill -f " .. processPattern())
 end
 
+--- Close the kiosk and open it again once Chrome has fully exited (e.g. after editing web/).
+function M.restartKiosk()
+  M.stopKiosk()
+  local tries = 0
+  local poll
+  poll = hs.timer.doEvery(0.5, function()
+    tries = tries + 1
+    if not M.isRunning() or tries >= 20 then
+      poll:stop()
+      M.reconcile()
+    end
+  end)
+end
+
 --- Bring the kiosk in line with the current display set.
 function M.reconcile()
   local present, running = M.edgeScreen() ~= nil, M.isRunning()

@@ -82,7 +82,8 @@ fullscreen window never lands on your main display. Events are debounced by
 2 s. Chrome is started detached from Hammerspoon, so reloading the Hammerspoon
 config does not close the kiosk. Override any field through `start({ ... })`, for example
 `start({ screenName = "My Panel" })`. From a shell, `hs -c "edgeKiosk.reconcile()"`
-re-checks, and `hs -c "edgeKiosk.stopKiosk()"` closes the kiosk.
+re-checks, `hs -c "edgeKiosk.restartKiosk()"` reloads the kiosk (for example after
+editing `web/`), and `hs -c "edgeKiosk.stopKiosk()"` closes it.
 
 ## Data shape
 
