@@ -1,0 +1,139 @@
+# EDGE Usage Dashboard
+
+![Two Claude accounts and one Codex account on the 2560x720 strip](docs/screenshot.png)
+
+An always-on usage strip for a Corsair XENEON EDGE (2560x720) driven by a Mac.
+It shows the rate-limit windows of every Claude account managed by
+[cswap](https://github.com/danpoyar/cswap) and of the local
+[Codex](https://github.com/openai/codex) login: 5-hour session, weekly, and
+model-scoped limits, each with reset time, countdown, and a pace tick.
+
+The dashboard never touches a token. cswap owns the Claude credentials and
+paces the upstream requests; the `codex` CLI owns the ChatGPT credential and
+answers over its local JSON-RPC `app-server`. The collector only reads their
+output.
+
+```
+cswap list --json ─┐
+                    ├─▶ collector (Node, 127.0.0.1:8790) ─▶ /api/usage.json ─▶ web/ (Chrome kiosk on the EDGE)
+codex app-server ──┘
+
+Hammerspoon watches the display set: it opens the kiosk when the EDGE appears and closes it when the EDGE is unplugged.
+```
+
+## Requirements
+
+- macOS with **System Settings → Desktop & Dock → Mission Control → "Displays
+  have separate Spaces"** turned ON (log out and in after changing it). Without
+  it, Chrome's kiosk fullscreen blanks the other displays.
+- Node 22 or newer.
+- [cswap](https://github.com/danpoyar/cswap) with your Claude accounts added
+  (`cswap list --json` must work).
+- [Codex CLI](https://github.com/openai/codex) logged in (`codex app-server`
+  must work).
+- Google Chrome.
+- [Hammerspoon](https://www.hammerspoon.org/) to open and close the kiosk with the display (optional; `scripts/start-kiosk.sh` also works by hand).
+
+## Setup
+
+```sh
+cp config.example.json config.json   # edit labels and plan text
+node collector/server.js             # http://127.0.0.1:8790/
+scripts/start-kiosk.sh               # opens Chrome kiosk on the 2560x720 display
+```
+
+`config.json` keys:
+
+| Key | Meaning |
+|---|---|
+| `host`, `port` | Where the collector listens. Keep `127.0.0.1` unless you want LAN access. |
+| `refreshSeconds` | Collector poll interval. cswap still paces upstream calls to at most one per 180 s per account. |
+| `claude.command` | Path to `cswap`. |
+| `claude.accounts.<alias or number>` | Optional `label` and `plan` text shown per account. Accounts not listed use their cswap alias. |
+| `codex.command` | Path to `codex`. |
+| `codex.label` | Account label shown in the Codex card. |
+| `display.width`, `display.height` | Size of the target display; the kiosk script finds it by size. |
+| `display.chrome` | Path to the Chrome binary. |
+
+## Run at login
+
+Collector: a LaunchAgent keeps it running.
+
+```sh
+scripts/install-launchd.sh             # installs com.edge-usage-dashboard.collector
+scripts/install-launchd.sh --uninstall
+```
+
+Logs go to `~/Library/Logs/edge-usage-dashboard/collector.log`.
+
+Kiosk: one line in `~/.hammerspoon/init.lua`.
+
+```lua
+edgeKiosk = dofile(os.getenv("HOME") .. "/projects/edge-usage-dashboard/hammerspoon/edge-kiosk.lua").start()
+```
+
+`hammerspoon/edge-kiosk.lua` runs `scripts/start-kiosk.sh` when a display named
+`XENEON EDGE` (or of the configured size) is present and no kiosk Chrome is
+running, and kills the kiosk Chrome when the display disappears, so a
+fullscreen window never lands on your main display. Events are debounced by
+2 s. Chrome is started detached from Hammerspoon, so reloading the Hammerspoon
+config does not close the kiosk. Override any field through `start({ ... })`, for example
+`start({ screenName = "My Panel" })`. From a shell, `hs -c "edgeKiosk.reconcile()"`
+re-checks, and `hs -c "edgeKiosk.stopKiosk()"` closes the kiosk.
+
+## Data shape
+
+`GET /api/usage.json`
+
+```json
+{
+  "generatedAt": "2026-09-14T10:09:13.685Z",
+  "refreshSeconds": 60,
+  "claude": {
+    "accounts": [
+      {
+        "id": "claude:1", "label": "company", "plan": "Team · Max 5x", "active": true, "status": "ok",
+        "session": { "usedPercent": 75, "resetsAt": "…", "windowMinutes": 300, "pace": null },
+        "weekly":  { "usedPercent": 20, "resetsAt": "…", "windowMinutes": 10080,
+                     "pace": { "expectedPercent": 93.5, "aheadOfPace": false, "projectedExhaustionAt": "…", "willLastToReset": true } },
+        "scoped":  [ { "name": "Fable", "usedPercent": 34, "resetsAt": "…", "windowMinutes": 10080, "pace": null } ],
+        "fetchedAt": "…"
+      }
+    ],
+    "error": null, "updatedAt": "…"
+  },
+  "codex": {
+    "label": "personal",
+    "data": {
+      "plan": "prolite",
+      "primary":   { "usedPercent": 13, "resetsAt": "…", "windowMinutes": 10080, "pace": null },
+      "secondary": null,
+      "limits": [ { "id": "codex_bengalfox", "name": "GPT-5.3-Codex-Spark", "primary": { "…": "…" }, "secondary": { "…": "…" } } ],
+      "resetCredits": 3, "fetchedAt": "…"
+    },
+    "error": null, "updatedAt": "…"
+  }
+}
+```
+
+Errors from either source are reported next to the last good data, never in
+place of it. The page shows an amber "updated … · cswap error" marker when a
+source fails or the data is older than three refresh intervals.
+
+## Layout
+
+The page is authored at 2560x720 (1x; the EDGE has no usable HiDPI mode on
+macOS) and scales to fit any other viewport, so it also works in a normal
+browser window. `mockups/` holds the design artboards it was built from.
+
+## Notes
+
+- `account/rateLimits/updated` notifications from `codex app-server` are
+  applied immediately when they arrive; the 60 s poll is the baseline.
+- Touch on the EDGE under macOS needs a third-party single-touch driver
+  (for example [edgewise](https://github.com/mrchess/edgewise)); this project
+  has no touch controls yet.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

@@ -1,0 +1,227 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+  <style>
+    body { margin: 0; background: #0b0c0f; }
+    a { color: #c9cdd6; } a:hover { color: #ffffff; }
+    .b { font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: #eef0f4; }
+    .mono { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; font-variant-numeric: tabular-nums; }
+    .card { background: #12141a; border: 1px solid rgba(255,255,255,0.06); border-radius: 20px; }
+    .lab { font-size: 19px; letter-spacing: 0.14em; text-transform: uppercase; color: #7d8492; font-weight: 500; }
+    .hero { font-size: 78px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #f4f5f7; }
+    .hero small { font-size: 34px; font-weight: 400; color: #8b919d; margin-left: 4px; letter-spacing: 0; }
+    .meta { font-size: 21px; color: #9aa0aa; }
+    .meta b { color: #d5d8de; font-weight: 500; }
+    .track { position: relative; height: 10px; border-radius: 5px; overflow: visible; }
+    .fill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 5px 4px 4px 5px; }
+    .now { position: absolute; top: -7px; width: 2px; height: 24px; background: #eef0f4; border-radius: 1px; }
+    .now::after { content: ""; position: absolute; left: -3px; top: -6px; width: 8px; height: 8px; border-radius: 50%; background: #eef0f4; }
+    .tag { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; padding: 6px 12px; border-radius: 8px; }
+    .badge { display: inline-flex; align-items: center; gap: 10px; font-size: 19px; color: #aab0bb; border: 1px solid rgba(255,255,255,0.10); padding: 7px 14px; border-radius: 999px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+  </style>
+</helmet>
+
+<div class="b" style="width: 2560px; height: 720px; box-sizing: border-box; padding: 34px 44px 30px 44px; display: flex; flex-direction: column; gap: 22px; background: #0b0c0f;">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 40px;">
+    <div style="display: flex; align-items: baseline; gap: 22px;">
+      <div style="font-size: 26px; font-weight: 600; letter-spacing: -0.01em; color: #eef0f4;">Usage</div>
+      <div class="mono" style="font-size: 21px; color: #6f7684;">Mon Sep 14</div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 28px;">
+      <div class="mono" style="font-size: 21px; color: #6f7684;">updated 42s ago</div>
+      <div class="mono" style="font-size: 30px; font-weight: 500; color: #eef0f4; letter-spacing: 0.02em;">17:17</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; flex: 1 1 auto; min-height: 0;">
+
+    <div class="card" style="padding: 30px 34px 28px 34px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: baseline; gap: 14px;">
+          <span class="dot" style="background: #cc785c; position: relative; top: -2px;"></span>
+          <span style="font-size: 21px; color: #8b919d; font-weight: 500;">Claude</span>
+          <span style="font-size: 34px; font-weight: 600; letter-spacing: -0.02em;">company</span>
+        </div>
+        <span class="badge">Team · Max 5x</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="lab">Session · 5h</div>
+            <div class="hero">56<small>%</small></div>
+          </div>
+          <div class="meta" style="text-align: right; line-height: 1.5;">resets <b>19:50</b><br>in <b>2h 33m</b></div>
+        </div>
+        <div class="track" style="background: rgba(204,120,92,0.18);">
+          <div class="fill" style="width: 56%; background: #cc785c;"></div>
+          <div class="now" style="left: 49%;"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="lab">Weekly · all models</div>
+            <div class="hero">17<small>%</small></div>
+          </div>
+          <div class="meta" style="text-align: right; line-height: 1.5;">resets <b>Mon 08:00</b><br>in <b>6d 14h</b></div>
+        </div>
+        <div class="track" style="background: rgba(204,120,92,0.18);">
+          <div class="fill" style="width: 17%; background: #cc785c;"></div>
+          <div class="now" style="left: 6%;"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="lab">Weekly · Fable</div>
+            <div class="hero">28<small>%</small></div>
+          </div>
+          <div class="meta" style="text-align: right; line-height: 1.5;">resets <b>Mon 08:00</b><br>in <b>6d 14h</b></div>
+        </div>
+        <div class="track" style="background: rgba(204,120,92,0.18);">
+          <div class="fill" style="width: 28%; background: #cc785c;"></div>
+          <div class="now" style="left: 6%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 30px 34px 28px 34px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: baseline; gap: 14px;">
+          <span class="dot" style="background: #cc785c; position: relative; top: -2px;"></span>
+          <span style="font-size: 21px; color: #8b919d; font-weight: 500;">Claude</span>
+          <span style="font-size: 34px; font-weight: 600; letter-spacing: -0.02em;">personal</span>
+        </div>
+        <span class="badge">Max 5x</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="lab">Session · 5h</div>
+            <div class="hero" style="color: #8b919d;">0<small>%</small></div>
+          </div>
+          <div class="meta" style="text-align: right; line-height: 1.5; color: #6f7684;">no active window</div>
+        </div>
+        <div class="track" style="background: rgba(204,120,92,0.18);">
+          <div class="fill" style="width: 0%; background: #cc785c;"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="lab">Weekly · all models</div>
+            <div class="hero">80<small>%</small></div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <span class="tag" style="color: #fab219; background: rgba(250,178,25,0.12);">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"></circle><path d="M8 4.6V8l2.4 1.6"></path></svg>
+              lasts to reset
+            </span>
+            <div class="meta" style="text-align: right; line-height: 1.5;">resets <b>Tue 04:59</b> · in <b>11h 43m</b></div>
+          </div>
+        </div>
+        <div class="track" style="background: rgba(204,120,92,0.18);">
+          <div class="fill" style="width: 80%; background: #cc785c;"></div>
+          <div class="now" style="left: 93%;"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="lab">Weekly · Fable</div>
+            <div class="hero">99<small>%</small></div>
+          </div>
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+            <span class="tag" style="color: #ff7a7a; background: rgba(208,59,59,0.16);">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 14.2 13H1.8L8 2.2Z"></path><path d="M8 6.4v3.2M8 11.6v.2"></path></svg>
+              runs out 18:46
+            </span>
+            <div class="meta" style="text-align: right; line-height: 1.5;">resets <b>Tue 04:59</b> · in <b>11h 43m</b></div>
+          </div>
+        </div>
+        <div class="track" style="background: rgba(208,59,59,0.18);">
+          <div class="fill" style="width: 99%; background: #d03b3b;"></div>
+          <div class="now" style="left: 93%;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="padding: 30px 34px 28px 34px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px;">
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <div style="display: flex; align-items: baseline; gap: 14px;">
+          <span class="dot" style="background: #3fb8a8; position: relative; top: -2px;"></span>
+          <span style="font-size: 21px; color: #8b919d; font-weight: 500;">Codex</span>
+          <span style="font-size: 34px; font-weight: 600; letter-spacing: -0.02em;">personal</span>
+        </div>
+        <span class="badge">Pro Lite</span>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; align-items: flex-end; justify-content: space-between;">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div class="lab">Weekly</div>
+            <div class="hero">10<small>%</small></div>
+          </div>
+          <div class="meta" style="text-align: right; line-height: 1.5;">resets <b>Mon 10:52</b><br>in <b>6d 17h</b></div>
+        </div>
+        <div class="track" style="background: rgba(63,184,168,0.18);">
+          <div class="fill" style="width: 10%; background: #3fb8a8;"></div>
+          <div class="now" style="left: 4%;"></div>
+        </div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px; padding-top: 6px;">
+        <div class="lab" style="color: #9aa0aa;">GPT-5.3-Codex-Spark</div>
+        <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px;">
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; align-items: flex-end; justify-content: space-between;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="lab" style="font-size: 17px;">Session · 5h</div>
+                <div class="hero" style="font-size: 54px; color: #8b919d;">0<small style="font-size: 26px;">%</small></div>
+              </div>
+              <div class="meta" style="font-size: 19px; text-align: right;">resets <b>21:51</b></div>
+            </div>
+            <div class="track" style="height: 8px; background: rgba(63,184,168,0.18);"><div class="fill" style="width: 0%; background: #3fb8a8;"></div></div>
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="display: flex; align-items: flex-end; justify-content: space-between;">
+              <div style="display: flex; flex-direction: column; gap: 8px;">
+                <div class="lab" style="font-size: 17px;">Weekly</div>
+                <div class="hero" style="font-size: 54px; color: #8b919d;">0<small style="font-size: 26px;">%</small></div>
+              </div>
+              <div class="meta" style="font-size: 19px; text-align: right;">resets <b>Mon 16:51</b></div>
+            </div>
+            <div class="track" style="height: 8px; background: rgba(63,184,168,0.18);"><div class="fill" style="width: 0%; background: #3fb8a8;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top: auto; display: flex; align-items: center; justify-content: space-between; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.06);">
+        <div class="meta" style="display: flex; align-items: center; gap: 12px;">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#9aa0aa" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 1 1.9 4.6"></path><path d="M3.5 15v-4h4"></path></svg>
+          Reset credits
+        </div>
+        <div class="meta"><b style="font-size: 26px; color: #eef0f4;">3</b> available</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

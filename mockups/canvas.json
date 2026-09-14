@@ -1,0 +1,16 @@
+{
+  "pages": [
+    { "id": "page-1", "name": "Instrument" },
+    { "id": "page-2", "name": "Alternates" }
+  ],
+  "artboards": [
+    { "file": "Main.dc.html", "title": "Instrument", "x": 0, "y": 0, "w": 2560, "h": 720, "page": "page-1" },
+    { "file": "DirectionA.dc.html", "title": "A · Terminal", "x": 0, "y": 0, "w": 2560, "h": 720, "page": "page-2" },
+    { "file": "DirectionC.dc.html", "title": "C · Paper", "x": 0, "y": 880, "w": 2560, "h": 720, "page": "page-2" }
+  ],
+  "annotations": [
+    { "id": "decision", "x": 2660, "y": 0, "w": 420, "page": "page-1", "text": "Chosen direction (Sep 14): Instrument.\n\nDark surface, Instrument Sans + JetBrains Mono, per-provider accent (Claude clay, Codex teal), a pace tick on every bar, status tags with icon + label.\n\nValues shown are live readings from cswap and codex app-server at 17:17." },
+    { "id": "alternates", "x": 2660, "y": 0, "w": 420, "page": "page-2", "text": "Not chosen. Kept for reference.\n\nA · Terminal: monospace, one amber accent.\nC · Paper: light, editorial serif names." }
+  ],
+  "launch": { "view": "canvas", "page": "page-1" }
+}

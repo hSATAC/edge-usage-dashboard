@@ -1,0 +1,27 @@
+{
+  "host": "127.0.0.1",
+  "port": 8790,
+  "refreshSeconds": 60,
+  "claude": {
+    "command": "cswap",
+    "accounts": {
+      "company": {
+        "label": "company",
+        "plan": "Team · Max 5x"
+      },
+      "personal": {
+        "label": "personal",
+        "plan": "Max 5x"
+      }
+    }
+  },
+  "codex": {
+    "command": "codex",
+    "label": "personal"
+  },
+  "display": {
+    "width": 2560,
+    "height": 720,
+    "chrome": "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+  }
+}

@@ -1,0 +1,129 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600&display=swap">
+  <style>
+    body { margin: 0; background: #f3efe6; }
+    a { color: #b5533a; } a:hover { color: #8e3f2b; }
+    .c { font-family: "Instrument Sans", "Helvetica Neue", Arial, sans-serif; color: #1a1917; }
+    .serif { font-family: "Instrument Serif", Georgia, "Times New Roman", serif; }
+    .lab { font-size: 21px; letter-spacing: 0.12em; text-transform: uppercase; color: #77726a; font-weight: 500; }
+    .num { font-size: 150px; line-height: 0.92; font-weight: 400; letter-spacing: -0.045em; color: #1a1917; }
+    .num small { font-size: 40px; color: #77726a; margin-left: 6px; letter-spacing: 0; }
+    .meta { font-size: 23px; color: #5e5a52; line-height: 1.45; }
+    .meta b { color: #1a1917; font-weight: 500; }
+    .track { position: relative; height: 8px; background: #e0d9ca; }
+    .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #1a1917; }
+    .tick { position: absolute; top: -9px; width: 2px; height: 26px; background: #1a1917; }
+    .rule { border-top: 1px solid #d3cbb9; }
+    .flag { display: inline-flex; align-items: center; gap: 8px; font-size: 18px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 600; }
+  </style>
+</helmet>
+
+<div class="c" style="width: 2560px; height: 720px; box-sizing: border-box; padding: 36px 60px 34px 60px; display: flex; flex-direction: column; background: #f3efe6;">
+
+  <div style="display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 20px; border-bottom: 2px solid #1a1917;">
+    <div style="display: flex; align-items: baseline; gap: 26px;">
+      <div class="serif" style="font-size: 44px; font-style: italic; color: #1a1917;">Usage</div>
+      <div class="meta">Monday, September 14</div>
+    </div>
+    <div style="display: flex; align-items: baseline; gap: 30px;">
+      <div class="meta" style="color: #77726a;">updated 42 seconds ago</div>
+      <div style="font-size: 34px; font-weight: 500; letter-spacing: -0.01em;">17:17</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 auto; min-height: 0; margin-top: 26px;">
+
+    <div style="padding-right: 54px; border-right: 1px solid #d3cbb9; display: flex; flex-direction: column; gap: 26px;">
+      <div style="display: flex; align-items: baseline; justify-content: space-between;">
+        <div style="display: flex; align-items: baseline; gap: 14px;"><span class="lab">Claude</span><span class="serif" style="font-size: 46px; line-height: 1;">company</span></div>
+        <span class="meta" style="color: #77726a;">Team · Max 5x</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: auto; margin-bottom: auto;">
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div class="lab">Session</div>
+          <div class="num">56<small>%</small></div>
+          <div class="track"><div class="fill" style="width: 56%;"></div><div class="tick" style="left: 49%;"></div></div>
+          <div class="meta">resets <b>19:50</b><br>in 2h 33m</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div class="lab">Weekly</div>
+          <div class="num">17<small>%</small></div>
+          <div class="track"><div class="fill" style="width: 17%;"></div><div class="tick" style="left: 6%;"></div></div>
+          <div class="meta">resets <b>Mon 08:00</b><br>in 6d 14h</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div class="lab">Fable · weekly</div>
+          <div class="num">28<small>%</small></div>
+          <div class="track"><div class="fill" style="width: 28%;"></div><div class="tick" style="left: 6%;"></div></div>
+          <div class="meta">resets <b>Mon 08:00</b><br>in 6d 14h</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding: 0 54px; border-right: 1px solid #d3cbb9; display: flex; flex-direction: column; gap: 26px;">
+      <div style="display: flex; align-items: baseline; justify-content: space-between;">
+        <div style="display: flex; align-items: baseline; gap: 14px;"><span class="lab">Claude</span><span class="serif" style="font-size: 46px; line-height: 1;">personal</span></div>
+        <span class="meta" style="color: #77726a;">Max 5x</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: auto; margin-bottom: auto;">
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div class="lab">Session</div>
+          <div class="num" style="color: #a39d92;">0<small>%</small></div>
+          <div class="track"><div class="fill" style="width: 0%;"></div></div>
+          <div class="meta" style="color: #77726a;">no active<br>window</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div class="lab">Weekly</div>
+          <div class="num">80<small>%</small></div>
+          <div class="track"><div class="fill" style="width: 80%;"></div><div class="tick" style="left: 93%;"></div></div>
+          <div class="meta">resets <b>Tue 04:59</b><br><span class="flag" style="color: #8a6a1f;"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"></circle><path d="M8 4.6V8l2.4 1.6"></path></svg>lasts to reset</span></div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div class="lab">Fable · weekly</div>
+          <div class="num" style="color: #b5533a;">99<small>%</small></div>
+          <div class="track" style="background: #ead3cb;"><div class="fill" style="width: 99%; background: #b5533a;"></div><div class="tick" style="left: 93%;"></div></div>
+          <div class="meta">resets <b>Tue 04:59</b><br><span class="flag" style="color: #b5533a;"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 14.2 13H1.8L8 2.2Z"></path><path d="M8 6.4v3.2M8 11.6v.2"></path></svg>runs out 18:46</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="padding-left: 54px; display: flex; flex-direction: column; gap: 26px;">
+      <div style="display: flex; align-items: baseline; justify-content: space-between;">
+        <div style="display: flex; align-items: baseline; gap: 14px;"><span class="lab">Codex</span><span class="serif" style="font-size: 46px; line-height: 1;">personal</span></div>
+        <span class="meta" style="color: #77726a;">Pro Lite · 3 reset credits</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: auto; margin-bottom: auto;">
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div class="lab">Weekly</div>
+          <div class="num">10<small>%</small></div>
+          <div class="track"><div class="fill" style="width: 10%;"></div><div class="tick" style="left: 4%;"></div></div>
+          <div class="meta">resets <b>Mon 10:52</b><br>in 6d 17h</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div class="lab">Spark · 5h</div>
+          <div class="num" style="color: #a39d92;">0<small>%</small></div>
+          <div class="track"><div class="fill" style="width: 0%;"></div></div>
+          <div class="meta">resets <b>21:51</b><br>in 4h 34m</div>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 22px;">
+          <div class="lab">Spark · weekly</div>
+          <div class="num" style="color: #a39d92;">0<small>%</small></div>
+          <div class="track"><div class="fill" style="width: 0%;"></div></div>
+          <div class="meta">resets <b>Mon 16:51</b><br>in 6d 23h</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+</body>
+</html>

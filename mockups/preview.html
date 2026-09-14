@@ -1,0 +1,10 @@
+<!doctype html><html><head><meta charset="utf-8"><title>EDGE preview</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{border:0;width:2560px;height:720px;display:block}</style></head>
+<body><iframe id="f" src="Main.dc.html"></iframe>
+<script>
+const pages=["Main.dc.html","DirectionA.dc.html","DirectionC.dc.html"];let i=0;const f=document.getElementById("f");
+function show(n){i=(n+pages.length)%pages.length;f.src=pages[i];}
+let timer=setInterval(()=>show(i+1),12000);
+addEventListener("keydown",e=>{if(e.key>="1"&&e.key<="3"){clearInterval(timer);show(+e.key-1);}});
+addEventListener("click",()=>{clearInterval(timer);show(i+1);});
+</script></body></html>

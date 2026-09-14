@@ -1,0 +1,15 @@
+{
+  "name": "edge-usage-dashboard",
+  "version": "0.1.0",
+  "description": "Always-on usage dashboard for a Corsair XENEON EDGE (2560x720): Claude accounts via cswap, Codex via codex app-server.",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "license": "MIT",
+  "scripts": {
+    "start": "node collector/server.js",
+    "kiosk": "scripts/start-kiosk.sh"
+  }
+}

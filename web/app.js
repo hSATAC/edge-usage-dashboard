@@ -1,0 +1,238 @@
+"use strict";
+
+const FETCH_INTERVAL_MS = 30_000;
+const BOARD_W = 2560;
+const BOARD_H = 720;
+const ICON = {
+  clock: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"/><path d="M8 4.6V8l2.4 1.6"/></svg>',
+  alert: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 14.2 13H1.8L8 2.2Z"/><path d="M8 6.4v3.2M8 11.6v.2"/></svg>',
+  reset: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 1 1.9 4.6"/><path d="M3.5 15v-4h4"/></svg>',
+};
+const PLAN_NAMES = { free: "Free", go: "Go", plus: "Plus", pro: "Pro", prolite: "Pro Lite", team: "Team", business: "Business", enterprise: "Enterprise", edu: "Edu" };
+
+let state = null;
+
+// ---------- formatting ----------
+
+function pad(n) { return String(n).padStart(2, "0"); }
+function clock(d) { return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function sameDay(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+
+/** "19:50" today, otherwise "Tue 04:59". */
+function resetClock(iso, now) {
+  const d = new Date(iso);
+  const day = sameDay(d, now) ? "" : d.toLocaleDateString("en-US", { weekday: "short" }) + " ";
+  return day + clock(d);
+}
+
+/** "2h 33m" / "6d 14h" / "now". */
+function countdown(iso, now) {
+  const ms = new Date(iso) - now;
+  if (ms <= 0) return "now";
+  const m = Math.floor(ms / 60_000);
+  const h = Math.floor(m / 60);
+  const d = Math.floor(h / 24);
+  if (d > 0) return `${d}d ${h % 24}h`;
+  if (h > 0) return `${h}h ${m % 60}m`;
+  return `${m}m`;
+}
+
+/** Fraction of the window already elapsed, from its reset time and duration. */
+function elapsedFraction(w, now) {
+  if (!w.resetsAt || !w.windowMinutes) return null;
+  const remaining = new Date(w.resetsAt) - now;
+  const total = w.windowMinutes * 60_000;
+  return Math.min(1, Math.max(0, 1 - remaining / total));
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+}
+
+// ---------- severity ----------
+
+function statusOf(w) {
+  const pace = w.pace ?? {};
+  if (pace.willLastToReset === false && pace.projectedExhaustionAt) {
+    return { level: "critical", tag: `runs out ${resetClock(pace.projectedExhaustionAt, new Date())}`, icon: ICON.alert };
+  }
+  if (w.usedPercent >= 90) return { level: "critical", tag: "critical", icon: ICON.alert };
+  if (pace.willLastToReset === true && w.usedPercent >= 50) return { level: "warning", tag: "lasts to reset", icon: ICON.clock };
+  return { level: "ok", tag: null, icon: null };
+}
+
+// ---------- rendering ----------
+
+function meter(w, now) {
+  const status = statusOf(w);
+  const elapsed = w.usedPercent === 0 ? null : elapsedFraction(w, now);
+  return `
+    <div class="track${status.level === "critical" ? " critical" : ""}">
+      <div class="fill" style="width: ${Math.min(100, w.usedPercent)}%"></div>
+      ${elapsed === null ? "" : `<div class="now" style="left: ${(elapsed * 100).toFixed(1)}%"></div>`}
+    </div>`;
+}
+
+/** Idle windows report a reset time of "now + duration", so 0% is shown as idle instead of a countdown. */
+function idleText(w) {
+  return w.windowMinutes && w.windowMinutes > 360 ? "no usage" : "no active window";
+}
+
+function rightSide(w, now) {
+  const status = statusOf(w);
+  if (!w.resetsAt || w.usedPercent === 0) return `<div class="meta muted">${idleText(w)}</div>`;
+  const reset = `resets <b>${resetClock(w.resetsAt, now)}</b>`;
+  const left = `in <b>${countdown(w.resetsAt, now)}</b>`;
+  if (!status.tag) return `<div class="meta">${reset}<br>${left}</div>`;
+  return `
+    <div class="row-right">
+      <span class="tag ${status.level}">${status.icon}${escapeHtml(status.tag)}</span>
+      <div class="meta">${reset} · ${left}</div>
+    </div>`;
+}
+
+function row(label, w, now) {
+  if (!w) return "";
+  return `
+    <div class="row">
+      <div class="row-top">
+        <div class="row-left">
+          <div class="label">${escapeHtml(label)}</div>
+          <div class="hero${w.usedPercent === 0 ? " zero" : ""}">${Math.round(w.usedPercent)}<small>%</small></div>
+        </div>
+        ${rightSide(w, now)}
+      </div>
+      ${meter(w, now)}
+    </div>`;
+}
+
+function smallRow(label, w, now) {
+  if (!w) return "";
+  const reset = w.resetsAt && w.usedPercent > 0 ? `resets <b>${resetClock(w.resetsAt, now)}</b>` : `<span class="muted">${idleText(w)}</span>`;
+  return `
+    <div class="row">
+      <div class="row-top">
+        <div class="row-left">
+          <div class="label">${escapeHtml(label)}</div>
+          <div class="hero${w.usedPercent === 0 ? " zero" : ""}">${Math.round(w.usedPercent)}<small>%</small></div>
+        </div>
+        <div class="meta">${reset}</div>
+      </div>
+      ${meter(w, now)}
+    </div>`;
+}
+
+function claudeCard(a, now) {
+  const scoped = a.scoped.map((s) => row(`Weekly · ${s.name}`, s, now)).join("");
+  const error = a.status && a.status !== "ok" ? `<div class="error">${escapeHtml(a.status)}</div>` : "";
+  return `
+    <section class="card claude">
+      <div class="card-head">
+        <div class="card-title"><span class="dot"></span><span class="provider">Claude</span><span class="account">${escapeHtml(a.label)}</span></div>
+        ${a.plan ? `<span class="badge">${escapeHtml(a.plan)}</span>` : ""}
+      </div>
+      ${error}
+      ${row("Session · 5h", a.session, now)}
+      ${row("Weekly · all models", a.weekly, now)}
+      ${scoped}
+    </section>`;
+}
+
+function codexCard(c, now) {
+  const d = c.data;
+  if (!d) {
+    return `
+      <section class="card codex">
+        <div class="card-head"><div class="card-title"><span class="dot"></span><span class="provider">Codex</span><span class="account">${escapeHtml(c.label)}</span></div></div>
+        <div class="error">${escapeHtml(c.error ?? "waiting for codex app-server")}</div>
+      </section>`;
+  }
+  const plan = d.plan ? PLAN_NAMES[d.plan] ?? d.plan : null;
+  const main = [row(windowLabel(d.primary, "Weekly"), d.primary, now), row(windowLabel(d.secondary, "Weekly"), d.secondary, now)].join("");
+  const subs = d.limits
+    .map(
+      (l) => `
+      <div class="sub">
+        <div class="label">${escapeHtml(l.name)}</div>
+        <div class="sub-grid">
+          ${smallRow(windowLabel(l.primary, "Session"), l.primary, now)}
+          ${smallRow(windowLabel(l.secondary, "Weekly"), l.secondary, now)}
+        </div>
+      </div>`,
+    )
+    .join("");
+  const credits =
+    d.resetCredits === null
+      ? ""
+      : `<div class="foot"><div class="meta">${ICON.reset}Reset credits</div><div class="meta"><span class="count">${d.resetCredits}</span> available</div></div>`;
+  return `
+    <section class="card codex">
+      <div class="card-head">
+        <div class="card-title"><span class="dot"></span><span class="provider">Codex</span><span class="account">${escapeHtml(c.label)}</span></div>
+        ${plan ? `<span class="badge">${escapeHtml(plan)}</span>` : ""}
+      </div>
+      ${c.error ? `<div class="error">${escapeHtml(c.error)}</div>` : ""}
+      ${main}
+      ${subs}
+      ${credits}
+    </section>`;
+}
+
+/** Codex windows are named by their duration: 300 min -> "Session · 5h", 10080 -> "Weekly". */
+function windowLabel(w, fallback) {
+  if (!w?.windowMinutes) return fallback;
+  if (w.windowMinutes <= 360) return `Session · ${Math.round(w.windowMinutes / 60)}h`;
+  if (w.windowMinutes >= 10000) return "Weekly";
+  return `${Math.round(w.windowMinutes / 60)}h window`;
+}
+
+function render() {
+  if (!state) return;
+  const now = new Date();
+  const cards = [...state.claude.accounts.map((a) => claudeCard(a, now)), codexCard(state.codex, now)];
+  const el = document.getElementById("cards");
+  el.style.gridTemplateColumns = `repeat(${cards.length}, minmax(0, 1fr))`;
+  el.innerHTML = cards.join("");
+}
+
+function renderHeader() {
+  const now = new Date();
+  document.getElementById("clock").textContent = clock(now);
+  document.getElementById("date").textContent = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  const updated = document.getElementById("updated");
+  if (!state?.generatedAt) {
+    updated.textContent = "connecting…";
+    return;
+  }
+  const ageS = Math.max(0, Math.round((now - new Date(state.generatedAt)) / 1000));
+  const stale = ageS > state.refreshSeconds * 3;
+  const errors = [state.claude.error && "cswap", state.codex.error && "codex"].filter(Boolean);
+  updated.textContent = `updated ${ageS}s ago${errors.length ? ` · ${errors.join(", ")} error` : ""}`;
+  updated.classList.toggle("stale", stale || errors.length > 0);
+}
+
+function fitBoard() {
+  const scale = Math.min(window.innerWidth / BOARD_W, window.innerHeight / BOARD_H);
+  document.documentElement.style.setProperty("--scale", scale.toFixed(4));
+}
+
+async function fetchState() {
+  try {
+    const res = await fetch("/api/usage.json", { cache: "no-store" });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    state = await res.json();
+    render();
+  } catch (err) {
+    console.error("fetch failed", err);
+  }
+}
+
+window.addEventListener("resize", fitBoard);
+fitBoard();
+renderHeader();
+fetchState();
+setInterval(fetchState, FETCH_INTERVAL_MS);
+setInterval(() => {
+  renderHeader();
+  render();
+}, 1000);

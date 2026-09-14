@@ -1,0 +1,157 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&display=swap">
+  <style>
+    body { margin: 0; background: #0e0e0f; }
+    a { color: #e0a45c; } a:hover { color: #f0c082; }
+    .a { font-family: "JetBrains Mono", "SF Mono", Menlo, monospace; color: #d9d4c7; font-variant-numeric: tabular-nums; }
+    .sec { font-size: 19px; letter-spacing: 0.16em; text-transform: uppercase; color: #6d675c; }
+    .name { font-size: 30px; font-weight: 700; color: #e0a45c; letter-spacing: -0.01em; }
+    .plan { font-size: 19px; color: #8a8375; }
+    .col { display: flex; flex-direction: column; padding-top: 18px; }
+    .head { display: flex; align-items: baseline; justify-content: space-between; padding-bottom: 10px; }
+    .rows { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+    .row { display: grid; grid-template-columns: 200px minmax(0, 1fr) 140px; column-gap: 28px; align-items: center; flex: 1 1 0; border-top: 1px solid #1f1f21; }
+    .lbl { font-size: 22px; color: #a8a294; line-height: 1.4; }
+    .lbl span { display: block; font-size: 18px; color: #6d675c; margin-top: 4px; }
+    .track { position: relative; height: 8px; background: #1f1f21; border-radius: 2px; }
+    .fill { position: absolute; left: 0; top: 0; bottom: 0; background: #c7a271; border-radius: 2px 1px 1px 2px; }
+    .tick { position: absolute; top: -6px; width: 1px; height: 20px; background: #d9d4c7; }
+    .val { font-size: 56px; font-weight: 500; color: #efe9dc; text-align: right; line-height: 1; letter-spacing: -0.04em; }
+    .val em { font-style: normal; font-size: 24px; color: #8a8375; margin-left: 2px; letter-spacing: 0; }
+    .sub { font-size: 18px; color: #6d675c; margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; row-gap: 8px; }
+    .sub > span { white-space: nowrap; }
+    .sub b { color: #a8a294; font-weight: 500; }
+    .flag { margin-left: auto; display: inline-flex; align-items: center; gap: 8px; font-size: 17px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; }
+  </style>
+</helmet>
+
+<div class="a" style="width: 2560px; height: 720px; box-sizing: border-box; padding: 30px 52px 34px 52px; display: flex; flex-direction: column; background: #0e0e0f;">
+
+  <div style="display: flex; align-items: center; justify-content: space-between; height: 44px; border-bottom: 1px solid #1f1f21; padding-bottom: 18px;">
+    <div style="display: flex; align-items: center; gap: 26px;">
+      <div style="width: 12px; height: 12px; background: #e0a45c;"></div>
+      <div class="sec" style="color: #a8a294;">usage monitor</div>
+      <div class="sec">mon sep 14 · 2026</div>
+    </div>
+    <div style="display: flex; align-items: center; gap: 30px;">
+      <div class="sec">fetched 42s ago · every 60s</div>
+      <div style="font-size: 30px; font-weight: 700; color: #efe9dc;">17:17</div>
+    </div>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); flex: 1 1 auto; min-height: 0; margin-top: 8px;">
+
+    <div class="col" style="padding-right: 52px; border-right: 1px solid #1f1f21;">
+      <div class="head">
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="sec">claude</span><span class="name">company</span></div>
+        <span class="plan">team · max 5x</span>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div class="lbl">Session<span>5h window</span></div>
+          <div>
+            <div class="track"><div class="fill" style="width: 56%;"></div><div class="tick" style="left: 49%;"></div></div>
+            <div class="sub"><span>resets <b>19:50</b> · in <b>2h 33m</b></span></div>
+          </div>
+          <div class="val">56<em>%</em></div>
+        </div>
+        <div class="row">
+          <div class="lbl">Weekly<span>all models</span></div>
+          <div>
+            <div class="track"><div class="fill" style="width: 17%;"></div><div class="tick" style="left: 6%;"></div></div>
+            <div class="sub"><span>resets <b>mon 08:00</b> · in <b>6d 14h</b></span></div>
+          </div>
+          <div class="val">17<em>%</em></div>
+        </div>
+        <div class="row">
+          <div class="lbl">Weekly<span>fable</span></div>
+          <div>
+            <div class="track"><div class="fill" style="width: 28%;"></div><div class="tick" style="left: 6%;"></div></div>
+            <div class="sub"><span>resets <b>mon 08:00</b> · in <b>6d 14h</b></span></div>
+          </div>
+          <div class="val">28<em>%</em></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" style="padding-left: 52px; padding-right: 52px; border-right: 1px solid #1f1f21;">
+      <div class="head">
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="sec">claude</span><span class="name">personal</span></div>
+        <span class="plan">max 5x · personal</span>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div class="lbl">Session<span>5h window</span></div>
+          <div>
+            <div class="track"><div class="fill" style="width: 0%;"></div></div>
+            <div class="sub"><span>no active window</span></div>
+          </div>
+          <div class="val" style="color: #6d675c;">0<em>%</em></div>
+        </div>
+        <div class="row">
+          <div class="lbl">Weekly<span>all models</span></div>
+          <div>
+            <div class="track"><div class="fill" style="width: 80%;"></div><div class="tick" style="left: 93%;"></div></div>
+            <div class="sub"><span>resets <b>tue 04:59</b> · in <b>11h 43m</b></span><span class="flag" style="color: #c9a35a;">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="8" cy="8" r="6.2"></circle><path d="M8 4.6V8l2.4 1.6"></path></svg>lasts to reset</span></div>
+          </div>
+          <div class="val">80<em>%</em></div>
+        </div>
+        <div class="row">
+          <div class="lbl">Weekly<span>fable</span></div>
+          <div>
+            <div class="track"><div class="fill" style="width: 99%; background: #d5504a;"></div><div class="tick" style="left: 93%;"></div></div>
+            <div class="sub"><span>resets <b>tue 04:59</b> · in <b>11h 43m</b></span><span class="flag" style="color: #e0655f;">
+              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.2 14.2 13H1.8L8 2.2Z"></path><path d="M8 6.4v3.2M8 11.6v.2"></path></svg>runs out 18:46</span></div>
+          </div>
+          <div class="val">99<em>%</em></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col" style="padding-left: 52px;">
+      <div class="head">
+        <div style="display: flex; align-items: baseline; gap: 16px;"><span class="sec">codex</span><span class="name">personal</span></div>
+        <span class="plan">pro lite · 3 reset credits</span>
+      </div>
+      <div class="rows">
+        <div class="row">
+          <div class="lbl">Weekly<span>all models</span></div>
+          <div>
+            <div class="track"><div class="fill" style="width: 10%;"></div><div class="tick" style="left: 4%;"></div></div>
+            <div class="sub"><span>resets <b>mon 10:52</b> · in <b>6d 17h</b></span></div>
+          </div>
+          <div class="val">10<em>%</em></div>
+        </div>
+        <div class="row">
+          <div class="lbl">Session<span>codex-spark · 5h</span></div>
+          <div>
+            <div class="track"><div class="fill" style="width: 0%;"></div></div>
+            <div class="sub"><span>resets <b>21:51</b> · in <b>4h 34m</b></span></div>
+          </div>
+          <div class="val" style="color: #6d675c;">0<em>%</em></div>
+        </div>
+        <div class="row">
+          <div class="lbl">Weekly<span>codex-spark</span></div>
+          <div>
+            <div class="track"><div class="fill" style="width: 0%;"></div></div>
+            <div class="sub"><span>resets <b>mon 16:51</b> · in <b>6d 23h</b></span></div>
+          </div>
+          <div class="val" style="color: #6d675c;">0<em>%</em></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+</x-dc>
+</body>
+</html>
