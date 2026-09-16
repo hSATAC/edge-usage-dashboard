@@ -19,7 +19,9 @@ export async function readClaudeAccounts(cfg) {
 }
 
 function normalize(a, override) {
-  const usage = a.usage ?? {};
+  // cswap nulls `usage` when the measurement is not decision-grade (e.g. its poll
+  // plan just expired) but still ships it as `lastGoodUsage`; stale beats blank.
+  const usage = a.usage ?? a.lastGoodUsage ?? {};
   return {
     id: `claude:${a.number}`,
     label: override.label ?? a.alias ?? `account ${a.number}`,
@@ -29,7 +31,7 @@ function normalize(a, override) {
     session: toWindow(usage.fiveHour, FIVE_HOURS),
     weekly: toWindow(usage.sevenDay, SEVEN_DAYS),
     scoped: (usage.scoped ?? []).map((s) => ({ name: s.name, ...toWindow(s, SEVEN_DAYS) })),
-    fetchedAt: a.usageFetchedAt ?? null,
+    fetchedAt: a.usageFetchedAt ?? a.lastGoodFetchedAt ?? null,
   };
 }
 
