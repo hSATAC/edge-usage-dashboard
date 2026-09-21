@@ -9,6 +9,9 @@ const ICON = {
   reset: '<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10a6.5 6.5 0 1 1 1.9 4.6"/><path d="M3.5 15v-4h4"/></svg>',
 };
 const STALE_ACCOUNT_MS = 15 * 60_000; // cswap may serve an old cache while it backs off; flag data older than this
+const DAILY_CHART_DAYS = 14;
+const MAX_STUBS = 4; // reset-credit stubs that fit next to the foot label
+const STUB_WARN_MS = 3 * 86_400_000;
 const PLAN_NAMES = { free: "Free", go: "Go", plus: "Plus", pro: "Pro", prolite: "Pro Lite", team: "Team", business: "Business", enterprise: "Enterprise", edu: "Edu" };
 
 let state = null;
@@ -44,6 +47,23 @@ function ageText(iso, now) {
   const h = Math.floor(m / 60);
   return h > 0 ? `${h}h ${m % 60}m` : `${m}m`;
 }
+
+/** "6d" until the given time, or "today" once under a day. */
+function daysLeft(iso, now) {
+  const d = Math.ceil((new Date(iso) - now) / 86_400_000);
+  return d >= 1 ? `${d}d` : "today";
+}
+
+/** "1.2B" / "121M" / "6.8M" / "51k". */
+function tokensText(n) {
+  if (n >= 1e9) return `${(n / 1e9).toFixed(1)}B`;
+  if (n >= 1e8) return `${Math.round(n / 1e6)}M`;
+  if (n >= 1e6) return `${(n / 1e6).toFixed(1)}M`;
+  if (n >= 1e3) return `${Math.round(n / 1e3)}k`;
+  return String(n);
+}
+
+function isoDate(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
 
 /** Fraction of the window already elapsed, from its reset time and duration. */
 function elapsedFraction(w, now) {
@@ -173,10 +193,6 @@ function codexCard(c, now) {
       </div>`,
     )
     .join("");
-  const credits =
-    d.resetCredits === null
-      ? ""
-      : `<div class="foot"><div class="meta">${ICON.reset}Reset credits</div><div class="meta"><span class="count">${d.resetCredits}</span> available</div></div>`;
   return `
     <section class="card codex">
       <div class="card-head">
@@ -186,8 +202,56 @@ function codexCard(c, now) {
       ${c.error ? `<div class="error">${escapeHtml(c.error)}</div>` : ""}
       ${main}
       ${subs}
-      ${credits}
+      ${dailyChart(c.usage, now)}
+      ${resetCreditsFoot(d.resetCredits, now)}
     </section>`;
+}
+
+/** Tokens per day for the last completed days; the backend rolls up whole days, so the newest bar is yesterday. */
+function dailyChart(usage, now) {
+  if (!usage) return "";
+  const byDate = new Map(usage.daily.map((b) => [b.date, b.tokens]));
+  const days = [];
+  for (let i = DAILY_CHART_DAYS; i >= 1; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i);
+    days.push({ day: d.getDate(), tokens: byDate.get(isoDate(d)) ?? 0 });
+  }
+  const max = Math.max(...days.map((d) => d.tokens));
+  const peak = days.findIndex((d) => d.tokens === max);
+  const bars = days
+    .map((d, i) => {
+      if (d.tokens === 0) return `<div class="bar-slot"></div>`;
+      const value = i === peak || i === days.length - 1 ? `<div class="bar-value">${tokensText(d.tokens)}</div>` : "";
+      return `<div class="bar-slot"><div class="bar" style="height: ${((d.tokens / max) * 100).toFixed(1)}%">${value}</div></div>`;
+    })
+    .join("");
+  const streak = usage.streakDays ? ` · streak <b>${usage.streakDays}d</b>` : "";
+  return `
+    <div class="chart" style="--days: ${DAILY_CHART_DAYS}">
+      <div class="row-top">
+        <div class="label">Daily tokens · ${DAILY_CHART_DAYS}d</div>
+        <div class="meta">yesterday <b>${tokensText(days[days.length - 1].tokens)}</b>${streak}</div>
+      </div>
+      <div class="plot">${bars}</div>
+      <div class="axis">${days.map((d) => `<div>${d.day}</div>`).join("")}</div>
+    </div>`;
+}
+
+/** One ticket stub per available "Full reset" credit, soonest expiry first; a stub turns amber inside 3 days. */
+function resetCreditsFoot(rc, now) {
+  if (!rc) return "";
+  const stubs = rc.credits.slice(0, MAX_STUBS).map((c) => {
+    if (!c.expiresAt) return `<span class="stub"><span>no expiry</span></span>`;
+    const soon = new Date(c.expiresAt) - now < STUB_WARN_MS;
+    const date = new Date(c.expiresAt).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    return `<span class="stub${soon ? " soon" : ""}"><span>${date}</span><span class="stub-tear"></span><span class="stub-left">${daysLeft(c.expiresAt, now)}</span></span>`;
+  });
+  if (rc.credits.length > MAX_STUBS) stubs.push(`<span class="stub-more">+${rc.credits.length - MAX_STUBS}</span>`);
+  return `
+    <div class="foot">
+      <div class="meta">${ICON.reset}Full reset</div>
+      <div class="stubs">${stubs.join("")}</div>
+    </div>`;
 }
 
 /** Codex windows are named by their duration: 300 min -> "Session · 5h", 10080 -> "Weekly". */

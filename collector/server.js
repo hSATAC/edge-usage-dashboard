@@ -17,6 +17,9 @@ const MIME = {
   ".woff2": "font/woff2",
 };
 
+// account/usage/read is a ChatGPT backend call and its daily buckets change once a day, so it is polled far less often than rate limits.
+const USAGE_REFRESH_SECONDS = 600;
+
 const cfg = await loadConfig();
 const codex = new CodexClient(cfg.codex);
 
@@ -25,7 +28,7 @@ const state = {
   generatedAt: null,
   refreshSeconds: cfg.refreshSeconds,
   claude: { accounts: [], error: null, updatedAt: null },
-  codex: { label: cfg.codex.label, data: null, error: null, updatedAt: null },
+  codex: { label: cfg.codex.label, data: null, usage: null, error: null, updatedAt: null },
 };
 
 codex.onRateLimits = (data) => {
@@ -51,6 +54,15 @@ async function refresh() {
   }
   state.generatedAt = new Date().toISOString();
   log(summary());
+}
+
+async function refreshUsage() {
+  try {
+    const usage = await codex.readUsage();
+    state.codex.usage = usage; // assigned after the await: refresh() may have replaced state.codex meanwhile
+  } catch (err) {
+    log(`codex usage error: ${err.message}`);
+  }
 }
 
 function summary() {
@@ -100,7 +112,9 @@ codex.start();
 server.listen(cfg.port, cfg.host, () => {
   log(`listening on http://${cfg.host}:${cfg.port}  (refresh every ${cfg.refreshSeconds}s)`);
   refresh();
+  refreshUsage();
   setInterval(refresh, cfg.refreshSeconds * 1000);
+  setInterval(refreshUsage, USAGE_REFRESH_SECONDS * 1000);
 });
 
 for (const sig of ["SIGINT", "SIGTERM"]) {

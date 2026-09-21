@@ -6,7 +6,9 @@ An always-on usage strip for a Corsair XENEON EDGE (2560x720) driven by a Mac.
 It shows the rate-limit windows of every Claude account managed by
 [cswap](https://github.com/danpoyar/cswap) and of the local
 [Codex](https://github.com/openai/codex) login: 5-hour session, weekly, and
-model-scoped limits, each with reset time, countdown, and a pace tick.
+model-scoped limits, each with reset time, countdown, and a pace tick. The
+Codex card also charts tokens per day for the last two weeks and shows each
+"Full reset" credit as a ticket stub with its expiry.
 
 The dashboard never touches a token. cswap owns the Claude credentials and
 paces the upstream requests; the `codex` CLI owns the ChatGPT credential and
@@ -112,13 +114,21 @@ editing `web/`), and `hs -c "edgeKiosk.stopKiosk()"` closes it.
       "plan": "prolite",
       "primary":   { "usedPercent": 13, "resetsAt": "…", "windowMinutes": 10080, "pace": null },
       "secondary": null,
-      "limits": [ { "id": "codex_bengalfox", "name": "GPT-5.3-Codex-Spark", "primary": { "…": "…" }, "secondary": { "…": "…" } } ],
-      "resetCredits": 3, "fetchedAt": "…"
+      "limits": [ { "id": "codex_<model>", "name": "<model display name>", "primary": { "…": "…" }, "secondary": { "…": "…" } } ],
+      "resetCredits": { "available": 3, "credits": [ { "expiresAt": "…" } ] },
+      "fetchedAt": "…"
     },
+    "usage": { "daily": [ { "date": "2026-09-17", "tokens": 6801234 } ], "streakDays": 4, "fetchedAt": "…" },
     "error": null, "updatedAt": "…"
   }
 }
 ```
+
+`codex.data.limits` lists the model-scoped limits the backend returns besides
+the main one (empty when there are none). `codex.usage` comes from
+`account/usage/read`, polled every 10 minutes: one bucket per day with usage,
+covering the last 30 days, and the backend rolls up whole days, so the newest
+bucket is normally yesterday.
 
 Errors from either source are reported next to the last good data, never in
 place of it. The page shows an amber "updated … · cswap error" marker when a

@@ -3,6 +3,7 @@ import readline from "node:readline";
 
 const REQUEST_TIMEOUT_MS = 20_000;
 const RESTART_DELAY_MS = 5_000;
+const USAGE_HISTORY_DAYS = 30;
 
 /**
  * Long-lived JSON-RPC client for `codex app-server` over stdio.
@@ -38,6 +39,18 @@ export class CodexClient {
   async readRateLimits() {
     await this.#ready;
     return normalize(await this.#request("account/rateLimits/read", null));
+  }
+
+  /** Daily token totals; the backend aggregates completed days, so the newest bucket is usually yesterday. */
+  async readUsage() {
+    await this.#ready;
+    const result = await this.#request("account/usage/read", {});
+    const since = new Date(Date.now() - USAGE_HISTORY_DAYS * 86_400_000).toISOString().slice(0, 10);
+    return {
+      daily: (result.dailyUsageBuckets ?? []).filter((b) => b.startDate >= since).map((b) => ({ date: b.startDate, tokens: b.tokens })),
+      streakDays: result.summary?.currentStreakDays ?? null,
+      fetchedAt: new Date().toISOString(),
+    };
   }
 
   #spawn() {
@@ -134,9 +147,19 @@ function normalize(result) {
     primary: toWindow(main?.primary),
     secondary: toWindow(main?.secondary),
     limits,
-    resetCredits: result.rateLimitResetCredits?.availableCount ?? null,
+    resetCredits: toResetCredits(result.rateLimitResetCredits),
     fetchedAt: new Date().toISOString(),
   };
+}
+
+/** Available "Full reset" credits, soonest expiry first. */
+function toResetCredits(rc) {
+  if (!rc) return null;
+  const credits = (rc.credits ?? [])
+    .filter((c) => c.status === "available")
+    .map((c) => ({ expiresAt: c.expiresAt ? new Date(c.expiresAt * 1000).toISOString() : null }))
+    .sort((a, b) => (a.expiresAt ?? "").localeCompare(b.expiresAt ?? ""));
+  return { available: rc.availableCount ?? credits.length, credits };
 }
 
 function toWindow(w) {
