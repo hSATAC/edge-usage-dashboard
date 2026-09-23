@@ -4,11 +4,14 @@
 
 An always-on usage strip for a Corsair XENEON EDGE (2560x720) driven by a Mac.
 It shows the rate-limit windows of every Claude account managed by
-[cswap](https://github.com/danpoyar/cswap) and of the local
+[cswap](https://github.com/realiti4/claude-swap) and of the local
 [Codex](https://github.com/openai/codex) login: 5-hour session, weekly, and
 model-scoped limits, each with reset time, countdown, and a pace tick. The
 Codex card also charts tokens per day for the last two weeks and shows each
-"Full reset" credit as a ticket stub with its expiry.
+"Full reset" credit as a ticket stub with its expiry. A Claude card shows the
+same stubs for promotional usage-limit resets (what Claude Code offers as
+`/limit-reset`) when cswap reports them: that needs a cswap with the
+`usage.resetGrants` setting (see the fork note under Requirements).
 
 The dashboard never touches a token. cswap owns the Claude credentials and
 paces the upstream requests; the `codex` CLI owns the ChatGPT credential and
@@ -29,8 +32,17 @@ Hammerspoon watches the display set: it opens the kiosk when the EDGE appears an
   have separate Spaces"** turned ON (log out and in after changing it). Without
   it, Chrome's kiosk fullscreen blanks the other displays.
 - Node 22 or newer.
-- [cswap](https://github.com/danpoyar/cswap) with your Claude accounts added
-  (`cswap list --json` must work).
+- [cswap](https://github.com/realiti4/claude-swap) with your Claude accounts added
+  (`cswap list --json` must work). Claude's promotional usage-limit resets
+  need a cswap that reports `resetGrants` in its JSON. Until
+  [claude-swap#391](https://github.com/realiti4/claude-swap/pull/391) lands,
+  that is the
+  [`feat/reset-grants` branch](https://github.com/hSATAC/claude-swap/tree/feat/reset-grants)
+  of the hSATAC fork, with `cswap config set usage.resetGrants true`. Without
+  it the Claude cards simply show no reset stubs. Run the same cswap
+  everywhere (menu bar, `watch`, this collector): the usage cache is shared,
+  and a poll by a cswap without the setting drops the grants until the next
+  poll.
 - [Codex CLI](https://github.com/openai/codex) logged in (`codex app-server`
   must work).
 - Google Chrome.
@@ -103,6 +115,7 @@ editing `web/`), and `hs -c "edgeKiosk.stopKiosk()"` closes it.
         "weekly":  { "usedPercent": 20, "resetsAt": "…", "windowMinutes": 10080,
                      "pace": { "expectedPercent": 93.5, "aheadOfPace": false, "projectedExhaustionAt": "…", "willLastToReset": true } },
         "scoped":  [ { "name": "Fable", "usedPercent": 34, "resetsAt": "…", "windowMinutes": 10080, "pace": null } ],
+        "resetCredits": { "available": 1, "credits": [ { "expiresAt": "…" } ] },
         "fetchedAt": "…"
       }
     ],
@@ -124,8 +137,10 @@ editing `web/`), and `hs -c "edgeKiosk.stopKiosk()"` closes it.
 }
 ```
 
-`codex.data.limits` lists the model-scoped limits the backend returns besides
-the main one (empty when there are none). `codex.usage` comes from
+`claude.accounts[].resetCredits` has the same shape as the Codex one, with one
+credit per remaining promotional reset; it is `null` when the account holds
+none or cswap does not report them. `codex.data.limits` lists the model-scoped
+limits the backend returns besides the main one (empty when there are none). `codex.usage` comes from
 `account/usage/read`, polled every 10 minutes: one bucket per day with usage,
 covering the last 30 days, and the backend rolls up whole days, so the newest
 bucket is normally yesterday.

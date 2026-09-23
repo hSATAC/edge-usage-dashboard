@@ -150,8 +150,10 @@ function smallRow(label, w, now) {
     </div>`;
 }
 
-function claudeCard(a, now) {
+/** `alignFoot`: another Claude card shows reset stubs, so this one keeps the same foot height. */
+function claudeCard(a, now, alignFoot) {
   const scoped = a.scoped.map((s) => row(`Weekly · ${s.name}`, s, now)).join("");
+  const foot = a.resetCredits ? resetCreditsFoot(a.resetCredits, now) : alignFoot ? emptyResetFoot() : "";
   const error = a.status && a.status !== "ok" ? `<div class="error">${escapeHtml(a.status)}</div>` : "";
   const stale = a.fetchedAt && now - new Date(a.fetchedAt) > STALE_ACCOUNT_MS ? `<span class="age">data ${ageText(a.fetchedAt, now)} old</span>` : "";
   return `
@@ -167,7 +169,17 @@ function claudeCard(a, now) {
       ${row("Session · 5h", a.session, now)}
       ${row("Weekly · all models", a.weekly, now)}
       ${scoped}
+      ${foot}
     </section>`;
+}
+
+/** A foot with one blank stub: same height as a real stub row, so sibling cards' bars line up. */
+function emptyResetFoot() {
+  return `
+    <div class="foot">
+      <div class="meta">${ICON.reset}Full reset</div>
+      <div class="stubs"><span class="stub none"><span>none left</span></span></div>
+    </div>`;
 }
 
 function codexCard(c, now) {
@@ -265,7 +277,8 @@ function windowLabel(w, fallback) {
 function render() {
   if (!state) return;
   const now = new Date();
-  const cards = [...state.claude.accounts.map((a) => claudeCard(a, now)), codexCard(state.codex, now)];
+  const alignFoot = state.claude.accounts.some((a) => a.resetCredits);
+  const cards = [...state.claude.accounts.map((a) => claudeCard(a, now, alignFoot)), codexCard(state.codex, now)];
   const el = document.getElementById("cards");
   el.style.gridTemplateColumns = `repeat(${cards.length}, minmax(0, 1fr))`;
   el.innerHTML = cards.join("");

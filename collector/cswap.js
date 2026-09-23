@@ -31,8 +31,24 @@ function normalize(a, override) {
     session: toWindow(usage.fiveHour, FIVE_HOURS),
     weekly: toWindow(usage.sevenDay, SEVEN_DAYS),
     scoped: (usage.scoped ?? []).map((s) => ({ name: s.name, ...toWindow(s, SEVEN_DAYS) })),
+    resetCredits: toResetCredits(usage.resetGrants),
     fetchedAt: a.usageFetchedAt ?? a.lastGoodFetchedAt ?? null,
   };
+}
+
+/**
+ * Promotional usage-limit resets (Claude Code's `/limit-reset`), projected onto the
+ * Codex reset-credit shape: one credit per remaining reset, soonest expiry first.
+ * Needs cswap's `usage.resetGrants` setting; null when cswap did not report them
+ * or none are left, so the card shows nothing.
+ */
+function toResetCredits(grants) {
+  if (!Array.isArray(grants)) return null;
+  const credits = grants
+    .filter((g) => !g.paused && g.resetsLeft > 0)
+    .flatMap((g) => Array.from({ length: g.resetsLeft }, () => ({ expiresAt: g.endsAt ?? null })))
+    .sort((a, b) => (a.expiresAt ?? "").localeCompare(b.expiresAt ?? ""));
+  return credits.length ? { available: credits.length, credits } : null;
 }
 
 function toWindow(w, windowMinutes) {
