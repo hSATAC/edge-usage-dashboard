@@ -164,6 +164,9 @@ them.
 
 - `account/rateLimits/updated` notifications from `codex app-server` are
   applied immediately when they arrive; the 60 s poll is the baseline.
+- If a Codex read returns `401` or `token_expired`, the collector asks the CLI
+  to refresh authentication with `account/read` and retries that read once.
+  Concurrent reads share the refresh; credentials stay entirely with the CLI.
 - Touch on the EDGE under macOS needs a third-party single-touch driver
   (for example [edgewise](https://github.com/mrchess/edgewise)); this project
   has no touch controls yet.

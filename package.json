@@ -10,6 +10,7 @@
   "license": "MIT",
   "scripts": {
     "start": "node collector/server.js",
+    "test": "node --test",
     "kiosk": "scripts/start-kiosk.sh"
   }
 }

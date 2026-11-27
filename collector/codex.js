@@ -11,17 +11,21 @@ const USAGE_HISTORY_DAYS = 30;
  */
 export class CodexClient {
   #cfg;
+  #spawnProcess;
   #child = null;
   #nextId = 1;
   #pending = new Map();
   #ready = Promise.reject(new Error("codex app-server not started"));
   #stopped = false;
   #restartTimer = null;
+  #authRefresh = null;
+  #authVersion = 0;
   /** Called with a normalized snapshot whenever the server pushes account/rateLimits/updated. */
   onRateLimits = null;
 
-  constructor(cfg) {
+  constructor(cfg, spawnProcess = spawn) {
     this.#cfg = cfg;
+    this.#spawnProcess = spawnProcess;
     this.#ready.catch(() => {});
   }
 
@@ -37,14 +41,12 @@ export class CodexClient {
   }
 
   async readRateLimits() {
-    await this.#ready;
-    return normalize(await this.#request("account/rateLimits/read", null));
+    return normalize(await this.#readAuthenticated("account/rateLimits/read", null));
   }
 
   /** Daily token totals; the backend aggregates completed days, so the newest bucket is usually yesterday. */
   async readUsage() {
-    await this.#ready;
-    const result = await this.#request("account/usage/read", {});
+    const result = await this.#readAuthenticated("account/usage/read", {});
     const since = new Date(Date.now() - USAGE_HISTORY_DAYS * 86_400_000).toISOString().slice(0, 10);
     return {
       daily: (result.dailyUsageBuckets ?? []).filter((b) => b.startDate >= since).map((b) => ({ date: b.startDate, tokens: b.tokens })),
@@ -53,8 +55,34 @@ export class CodexClient {
     };
   }
 
+  /** A long-lived app-server can retain expired auth after another client signs in or changes plans. */
+  async #readAuthenticated(method, params) {
+    await this.#ready;
+    if (this.#authRefresh) await this.#authRefresh;
+    const authVersion = this.#authVersion;
+    try {
+      return await this.#request(method, params);
+    } catch (err) {
+      if (!/\b401\b|\btoken_expired\b/i.test(err.message)) throw err;
+      // A concurrent read may already have refreshed the auth used by this failed request.
+      if (authVersion === this.#authVersion) await this.#refreshAuth();
+      return this.#request(method, params); // retry once; any further error reaches the dashboard
+    }
+  }
+
+  #refreshAuth() {
+    if (!this.#authRefresh) {
+      // The CLI owns and refreshes credentials; never read or copy tokens into the collector.
+      this.#authRefresh = this.#request("account/read", { refreshToken: true })
+        .then(() => { this.#authVersion++; })
+        .catch((err) => { throw new Error(`codex authentication refresh failed: ${err.message}`, { cause: err }); })
+        .finally(() => { this.#authRefresh = null; });
+    }
+    return this.#authRefresh;
+  }
+
   #spawn() {
-    const child = spawn(this.#cfg.command, ["app-server"], { stdio: ["pipe", "pipe", "pipe"] });
+    const child = this.#spawnProcess(this.#cfg.command, ["app-server"], { stdio: ["pipe", "pipe", "pipe"] });
     this.#child = child;
     readline.createInterface({ input: child.stdout }).on("line", (line) => this.#onLine(line));
     child.stderr.on("data", (chunk) => process.stderr.write(`[codex] ${chunk}`));
