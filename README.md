@@ -146,9 +146,11 @@ covering the last 30 days, and the backend rolls up whole days, so the newest
 bucket is normally yesterday.
 
 Errors from either source are reported next to the last good data, never in
-place of it. The page shows an amber "updated … · cswap error" marker when a
-source fails or the collector has not produced data for three refresh
-intervals, and a "data 23m old" note on a Claude card when cswap has been
+place of it. Codex errors stay on one line with full details in a tooltip, so
+they cannot push the Claude reset tickets below the display. The page shows
+an amber "updated … · cswap error" marker when a source fails or the collector
+has not produced data for three refresh intervals, and a "data 23m old" note
+on a Claude card when cswap has been
 serving the same reading for more than 15 minutes (it backs off after a 429).
 
 ## Layout

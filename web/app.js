@@ -77,6 +77,12 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 }
 
+/** Keep provider errors on one line; the full diagnostic is available on hover. */
+function errorMessage(message) {
+  const summary = /\b401\b|\btoken_expired\b/i.test(message) ? "Session expired; retrying authentication." : message;
+  return `<div class="error" title="${escapeHtml(message)}">${escapeHtml(summary)}</div>`;
+}
+
 // ---------- severity ----------
 
 function statusOf(w) {
@@ -154,7 +160,7 @@ function smallRow(label, w, now) {
 function claudeCard(a, now, alignFoot) {
   const scoped = a.scoped.map((s) => row(`Weekly · ${s.name}`, s, now)).join("");
   const foot = a.resetCredits ? resetCreditsFoot(a.resetCredits, now) : alignFoot ? emptyResetFoot() : "";
-  const error = a.status && a.status !== "ok" ? `<div class="error">${escapeHtml(a.status)}</div>` : "";
+  const error = a.status && a.status !== "ok" ? errorMessage(a.status) : "";
   const stale = a.fetchedAt && now - new Date(a.fetchedAt) > STALE_ACCOUNT_MS ? `<span class="age">data ${ageText(a.fetchedAt, now)} old</span>` : "";
   return `
     <section class="card claude">
@@ -188,7 +194,7 @@ function codexCard(c, now) {
     return `
       <section class="card codex">
         <div class="card-head"><div class="card-title"><span class="dot"></span><span class="provider">Codex</span><span class="account">${escapeHtml(c.label)}</span></div></div>
-        <div class="error">${escapeHtml(c.error ?? "waiting for codex app-server")}</div>
+        ${errorMessage(c.error ?? "waiting for codex app-server")}
       </section>`;
   }
   const plan = d.plan ? PLAN_NAMES[d.plan] ?? d.plan : null;
@@ -211,7 +217,7 @@ function codexCard(c, now) {
         <div class="card-title"><span class="dot"></span><span class="provider">Codex</span><span class="account">${escapeHtml(c.label)}</span></div>
         ${plan ? `<span class="badge">${escapeHtml(plan)}</span>` : ""}
       </div>
-      ${c.error ? `<div class="error">${escapeHtml(c.error)}</div>` : ""}
+      ${c.error ? errorMessage(c.error) : ""}
       ${main}
       ${subs}
       ${dailyChart(c.usage, now)}
