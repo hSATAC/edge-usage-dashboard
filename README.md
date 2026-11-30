@@ -15,8 +15,8 @@ same stubs for promotional usage-limit resets (what Claude Code offers as
 
 The dashboard never touches a token. cswap owns the Claude credentials and
 paces the upstream requests; the `codex` CLI owns the ChatGPT credential and
-answers over its local JSON-RPC `app-server`. The collector only reads their
-output.
+answers over its local JSON-RPC `app-server`. After a Claude login renewal,
+the collector can ask cswap to sync the active account.
 
 ```
 cswap list --json ─┐
@@ -98,6 +98,19 @@ config does not close the kiosk. Override any field through `start({ ... })`, fo
 `start({ screenName = "My Panel" })`. From a shell, `hs -c "edgeKiosk.reconcile()"`
 re-checks, `hs -c "edgeKiosk.restartKiosk()"` reloads the kiosk (for example after
 editing `web/`), and `hs -c "edgeKiosk.stopKiosk()"` closes it.
+
+## Claude usage after signing in again
+
+The collector checks Claude accounts every 60 seconds by default. If cswap
+reports `relogin_required` for the active slot and the collector has seen
+its login expiry change, it runs `cswap add --slot N` for that slot and
+reads usage again. The open dashboard picks up the result on its next
+30-second poll.
+
+If the card still shows `relogin_required` after you signed in, run
+`cswap add` once with the affected managed account active in Claude Code.
+This also works when the collector was stopped during login or cswap omits
+the login expiry.
 
 ## Data shape
 

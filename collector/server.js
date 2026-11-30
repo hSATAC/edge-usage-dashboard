@@ -3,7 +3,7 @@ import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
 import path from "node:path";
 import { loadConfig, ROOT } from "./config.js";
-import { readClaudeAccounts } from "./cswap.js";
+import { createClaudeReader } from "./cswap.js";
 import { CodexClient } from "./codex.js";
 
 const WEB_DIR = path.join(ROOT, "web");
@@ -21,6 +21,7 @@ const MIME = {
 const USAGE_REFRESH_SECONDS = 600;
 
 const cfg = await loadConfig();
+const readClaudeAccounts = createClaudeReader(cfg.claude);
 const codex = new CodexClient(cfg.codex);
 
 /** Last known good data per provider; errors are reported next to the data, never in place of it. */
@@ -39,7 +40,7 @@ codex.onRateLimits = (data) => {
 };
 
 async function refresh() {
-  const [claude, codexResult] = await Promise.allSettled([readClaudeAccounts(cfg.claude), codex.readRateLimits()]);
+  const [claude, codexResult] = await Promise.allSettled([readClaudeAccounts(), codex.readRateLimits()]);
   if (claude.status === "fulfilled") {
     state.claude = { accounts: claude.value, error: null, updatedAt: new Date().toISOString() };
   } else {
