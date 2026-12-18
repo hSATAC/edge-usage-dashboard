@@ -112,11 +112,14 @@ function idleText(w) {
   return w.windowMinutes && w.windowMinutes > 360 ? "no usage" : "no active window";
 }
 
-function rightSide(w, now) {
-  const status = statusOf(w);
-  if (!w.resetsAt || w.usedPercent === 0) return `<div class="meta muted">${idleText(w)}</div>`;
-  const reset = `resets <b>${resetClock(w.resetsAt, now)}</b>`;
+function rightSide(w, now, compact) {
+  if (w.usedPercent === 0) return `<div class="meta muted">${idleText(w)}</div>`;
+  if (!w.resetsAt) return '<div class="meta muted">reset unknown</div>';
+  const time = `<b>${resetClock(w.resetsAt, now)}</b>`;
   const left = `in <b>${countdown(w.resetsAt, now)}</b>`;
+  if (compact) return `<div class="meta">${time}<br>${left}</div>`;
+  const reset = `resets ${time}`;
+  const status = statusOf(w);
   if (!status.tag) return `<div class="meta">${reset}<br>${left}</div>`;
   return `
     <div class="row-right">
@@ -125,34 +128,34 @@ function rightSide(w, now) {
     </div>`;
 }
 
-function row(label, w, now) {
-  if (!w) return "";
+function row(label, w, now, { compact = false, formatPercent = Math.round, showUnavailable = false } = {}) {
+  if (!w && !showUnavailable) return "";
   return `
     <div class="row">
       <div class="row-top">
         <div class="row-left">
           <div class="label">${escapeHtml(label)}</div>
-          <div class="hero${w.usedPercent === 0 ? " zero" : ""}">${Math.round(w.usedPercent)}<small>%</small></div>
+          <div class="hero${w?.usedPercent ? "" : " zero"}">${w ? `${formatPercent(w.usedPercent)}<small>%</small>` : "—"}</div>
         </div>
-        ${rightSide(w, now)}
+        ${w ? rightSide(w, now, compact) : '<div class="meta muted">unavailable</div>'}
       </div>
-      ${meter(w, now)}
+      ${w ? meter(w, now) : '<div class="track unavailable"></div>'}
     </div>`;
 }
 
-function smallRow(label, w, now) {
-  if (!w) return "";
-  const reset = w.resetsAt && w.usedPercent > 0 ? `resets <b>${resetClock(w.resetsAt, now)}</b>` : `<span class="muted">${idleText(w)}</span>`;
+function cardHeader(provider, label, plan, { active, age } = {}) {
   return `
-    <div class="row">
-      <div class="row-top">
-        <div class="row-left">
-          <div class="label">${escapeHtml(label)}</div>
-          <div class="hero${w.usedPercent === 0 ? " zero" : ""}">${Math.round(w.usedPercent)}<small>%</small></div>
-        </div>
-        <div class="meta">${reset}</div>
+    <div class="card-head">
+      <div class="card-title">
+        <span class="dot${active === false ? " hollow" : ""}"></span>
+        <span class="provider">${escapeHtml(provider)}</span>
+        <span class="account">${escapeHtml(label)}</span>
+        ${active ? '<span class="active-tag">active</span>' : ""}
       </div>
-      ${meter(w, now)}
+      <div class="card-side">
+        ${age ? `<span class="age">data ${escapeHtml(age)} old</span>` : ""}
+        ${plan ? `<span class="badge">${escapeHtml(plan)}</span>` : ""}
+      </div>
     </div>`;
 }
 
@@ -161,16 +164,10 @@ function claudeCard(a, now, alignFoot) {
   const scoped = a.scoped.map((s) => row(`Weekly · ${s.name}`, s, now)).join("");
   const foot = a.resetCredits ? resetCreditsFoot(a.resetCredits, now) : alignFoot ? emptyResetFoot() : "";
   const error = a.status && a.status !== "ok" ? errorMessage(a.status) : "";
-  const stale = a.fetchedAt && now - new Date(a.fetchedAt) > STALE_ACCOUNT_MS ? `<span class="age">data ${ageText(a.fetchedAt, now)} old</span>` : "";
+  const age = a.fetchedAt && now - new Date(a.fetchedAt) > STALE_ACCOUNT_MS ? ageText(a.fetchedAt, now) : null;
   return `
     <section class="card claude">
-      <div class="card-head">
-        <div class="card-title">
-          <span class="dot${a.active ? "" : " hollow"}"></span><span class="provider">Claude</span><span class="account">${escapeHtml(a.label)}</span>
-          ${a.active ? `<span class="active-tag">active</span>` : ""}
-        </div>
-        <div class="card-side">${stale}${a.plan ? `<span class="badge">${escapeHtml(a.plan)}</span>` : ""}</div>
-      </div>
+      ${cardHeader("Claude", a.label, a.plan, { active: a.active, age })}
       ${error}
       ${row("Session · 5h", a.session, now)}
       ${row("Weekly · all models", a.weekly, now)}
@@ -193,7 +190,7 @@ function codexCard(c, now) {
   if (!d) {
     return `
       <section class="card codex">
-        <div class="card-head"><div class="card-title"><span class="dot"></span><span class="provider">Codex</span><span class="account">${escapeHtml(c.label)}</span></div></div>
+        ${cardHeader("Codex", c.label)}
         ${errorMessage(c.error ?? "waiting for codex app-server")}
       </section>`;
   }
@@ -205,18 +202,15 @@ function codexCard(c, now) {
       <div class="sub">
         <div class="label">${escapeHtml(l.name)}</div>
         <div class="sub-grid">
-          ${smallRow(windowLabel(l.primary, "Session"), l.primary, now)}
-          ${smallRow(windowLabel(l.secondary, "Weekly"), l.secondary, now)}
+          ${row(windowLabel(l.primary, "Session"), l.primary, now, { compact: true })}
+          ${row(windowLabel(l.secondary, "Weekly"), l.secondary, now, { compact: true })}
         </div>
       </div>`,
     )
     .join("");
   return `
     <section class="card codex">
-      <div class="card-head">
-        <div class="card-title"><span class="dot"></span><span class="provider">Codex</span><span class="account">${escapeHtml(c.label)}</span></div>
-        ${plan ? `<span class="badge">${escapeHtml(plan)}</span>` : ""}
-      </div>
+      ${cardHeader("Codex", c.label, plan)}
       ${c.error ? errorMessage(c.error) : ""}
       ${main}
       ${subs}
@@ -232,38 +226,30 @@ function quotaPercent(used) {
   return Number(used.toFixed(used < 1 || used > 99 ? 2 : 1));
 }
 
-function quotaWindow(label, w, now) {
-  if (!w) return `<div class="row"><div class="label">${label}</div><div class="meta muted">unavailable</div></div>`;
-  let detail = `<span class="muted">${w.usedPercent === 0 ? idleText(w) : "reset unknown"}</span>`;
-  if (w.usedPercent > 0 && w.resetsAt) {
-    detail = `resets <b>${resetClock(w.resetsAt, now)}</b><br>in <b>${countdown(w.resetsAt, now)}</b>`;
-  }
-  return `
-    <div class="row">
-      <div class="label">${label}</div>
-      <div class="hero${w.usedPercent === 0 ? " zero" : ""}">${quotaPercent(w.usedPercent)}<small>%</small></div>
-      ${meter(w, now)}
-      <div class="meta">${detail}</div>
-    </div>`;
+function quotaWindow(label, w, now, compact = false) {
+  return row(label, w, now, { compact, formatPercent: quotaPercent, showUnavailable: true });
 }
 
 function antigravityCard(a, now) {
-  const groups = (a.data?.groups ?? []).map((g) => `
-    <div class="quota-group">
-      <div class="group-name">${escapeHtml(g.name)}</div>
+  const groups = a.data?.groups ?? [];
+  const primary = groups.find((g) => /^gemini\b/i.test(g.name)) ?? groups[0];
+  const model = primary?.name.replace(/ models$/i, "");
+  const others = groups.filter((g) => g !== primary).map((g) => `
+    <div class="sub">
+      <div class="label">${escapeHtml(g.name)}</div>
       <div class="sub-grid">
-        ${quotaWindow("Session · 5h", g.session, now)}
-        ${quotaWindow("Weekly", g.weekly, now)}
+        ${quotaWindow("Session · 5h", g.session, now, true)}
+        ${quotaWindow("Weekly", g.weekly, now, true)}
       </div>
     </div>`).join("");
   return `
     <section class="card antigravity">
-      <div class="card-head">
-        <div class="card-title"><span class="dot"></span><span class="account">Antigravity</span></div>
-        ${a.plan ? `<span class="badge">${escapeHtml(a.plan)}</span>` : ""}
-      </div>
+      ${cardHeader("Antigravity", a.label ?? "personal", a.plan)}
       ${a.error ? errorMessage(a.error) : ""}
-      ${groups || (a.error ? "" : '<div class="meta muted">Waiting for agy usage…</div>')}
+      ${!primary && !a.error ? '<div class="meta muted">Waiting for agy usage…</div>' : ""}
+      ${primary ? quotaWindow(`Session · 5h · ${model}`, primary.session, now) : ""}
+      ${primary ? quotaWindow(`Weekly · ${model}`, primary.weekly, now) : ""}
+      ${others}
     </section>`;
 }
 

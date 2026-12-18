@@ -32,7 +32,7 @@ const state = {
   refreshSeconds: cfg.refreshSeconds,
   claude: { accounts: [], error: null, updatedAt: null },
   codex: { label: cfg.codex.label, data: null, usage: null, error: null, updatedAt: null },
-  antigravity: readAntigravity ? { plan: cfg.antigravity.plan, data: null, error: null, updatedAt: null } : null,
+  antigravity: readAntigravity ? { label: cfg.antigravity.label, plan: cfg.antigravity.plan, data: null, error: null, updatedAt: null } : null,
 };
 
 codex.onRateLimits = (data) => {

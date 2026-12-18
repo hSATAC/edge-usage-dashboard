@@ -74,6 +74,7 @@ running: the page is served by the collector itself.
 | `codex.label` | Account label shown in the Codex card. |
 | `antigravity.enabled` | Show Antigravity quotas and poll the CLI every `refreshSeconds`. Defaults to `false`. |
 | `antigravity.command` | Path to the Antigravity CLI. Defaults to `agy`. |
+| `antigravity.label` | Account label shown in the Antigravity card. Defaults to `personal`. |
 | `antigravity.plan` | Optional display text such as `Google AI Pro`. The usage report omits the plan name. |
 | `display.width`, `display.height` | Size of the target display; the kiosk script finds it by size. |
 | `display.chrome` | Path to the Chrome binary. |
@@ -168,6 +169,7 @@ the login expiry.
     "error": null, "updatedAt": "…"
   },
   "antigravity": {
+    "label": "personal",
     "plan": "Google AI Pro",
     "data": {
       "groups": [

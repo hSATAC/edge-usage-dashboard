@@ -79,6 +79,7 @@ body { font-family: var(--sans); color: var(--ink); }
 
 .track { position: relative; height: 10px; border-radius: 5px; background: color-mix(in srgb, var(--accent) 18%, transparent); }
 .track.critical { background: color-mix(in srgb, var(--critical) 18%, transparent); }
+.track.unavailable { background: var(--line); }
 .fill { position: absolute; inset: 0 auto 0 0; border-radius: 5px 4px 4px 5px; background: var(--accent); transition: width 600ms ease; }
 .track.critical .fill { background: var(--critical); }
 .now { position: absolute; top: -7px; width: 2px; height: 24px; background: var(--ink); border-radius: 1px; }
@@ -93,7 +94,7 @@ body { font-family: var(--sans); color: var(--ink); }
 .tag.critical { color: var(--critical-ink); background: rgba(208, 59, 59, 0.16); }
 .tag svg { width: 16px; height: 16px; }
 
-/* Codex model-scoped limits: two small meters side by side */
+/* Model-scoped limits share a row of two smaller meters. */
 .sub { display: flex; flex-direction: column; gap: 14px; padding-top: 6px; }
 .sub .label { color: var(--ink-3); }
 .sub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px; }
@@ -104,14 +105,21 @@ body { font-family: var(--sans); color: var(--ink); }
 .sub .meta { font-size: 19px; }
 .sub .track { height: 8px; }
 
-/* Antigravity reports a pair of shared windows for each model group. */
-.quota-group { display: grid; gap: 14px; }
-.group-name { display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 600; color: var(--ink-2); }
-.group-name::after { content: ""; flex: 1; height: 1px; background: var(--line); }
-.quota-group .label { font-size: 17px; }
-.quota-group .hero { font-size: 60px; }
-.quota-group .hero small { font-size: 28px; }
-.quota-group .meta { min-height: 2.6em; text-align: left; font-size: 20px; line-height: 1.3; }
+/* Anchor meters to the header even if a card has no reset tickets. */
+.cards:has(.antigravity) {
+  .card { justify-content: flex-start; }
+  .card-head { height: 42px; }
+  .card > :is(.row, .sub) { height: 125px; justify-content: flex-end; }
+  .sub { padding-top: 0; gap: 8px; }
+  .sub-grid { align-items: end; }
+  .sub .track { height: 10px; }
+  .sub .row-left { min-width: 0; }
+  .sub .label { white-space: nowrap; }
+  .sub .meta { font-size: 17px; line-height: 1.3; white-space: nowrap; }
+  .sub .hero { font-size: 48px; }
+  .error { order: 1; }
+  .foot { order: 2; }
+}
 
 .foot {
   margin-top: auto; display: flex; align-items: center; justify-content: space-between;
@@ -168,8 +176,8 @@ body { font-family: var(--sans); color: var(--ink); }
 /* The EDGE can fit four cards with narrower gutters and more compact tickets. */
 .compact { gap: 20px; }
 .compact .card { padding-inline: 26px; }
-.compact .card:has(.error) { padding-block: 22px; gap: 8px; }
-.compact .card-side:has(.age) { flex-direction: column-reverse; align-items: flex-end; gap: 2px; }
+.compact:has(.error) .card { padding-block: 22px; gap: 8px; }
+.compact .card-side:has(.age) { flex-direction: column-reverse; align-items: flex-end; gap: 0; line-height: 21px; }
 .compact .card-side:has(.age) .badge { padding: 0; border: none; }
 .compact .foot { padding-top: 14px; }
 .compact .stubs { gap: 10px; }

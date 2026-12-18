@@ -32,6 +32,29 @@ test("Antigravity is absent when the collector has no agy configuration", async 
   assert.doesNotMatch(html, /Antigravity/);
 });
 
+test("Antigravity shows the provider, account and plan in the standard card header", async () => {
+  const { html } = await dashboard({ label: "A & B", plan: "Google AI Pro", data: null });
+  assert.match(html, /class="provider">Antigravity<\/span>\s*<span class="account">A &amp; B<\/span>[\s\S]*class="badge">Google AI Pro/);
+});
+
+test("Gemini uses two full rows before the paired third-party meters regardless of CLI order", async () => {
+  const session = { usedPercent: 23, windowMinutes: 300 };
+  const weekly = { usedPercent: 17, windowMinutes: 10080 };
+  const { html } = await dashboard({
+    label: "local",
+    data: {
+      groups: [
+        { name: "Claude and GPT models", session, weekly },
+        { name: "Gemini Models", session, weekly },
+      ],
+    },
+  });
+  const [main, other] = html.split("Claude and GPT models");
+  assert.match(main, /Session · 5h · Gemini[\s\S]*23<small>%[\s\S]*Weekly · Gemini[\s\S]*17<small>%/);
+  assert.equal(main.match(/class="track"/g)?.length, 2);
+  assert.equal(other.match(/class="track"/g)?.length, 2);
+});
+
 test("the quota card distinguishes small usage, idle, exhausted and missing windows", async () => {
   const { html, status } = await dashboard({
     plan: "Google AI Pro", error: "agy unavailable",
@@ -47,7 +70,7 @@ test("the quota card distinguishes small usage, idle, exhausted and missing wind
     },
   });
   assert.match(html, /Google AI Pro/);
-  assert.match(html, /Gemini Models[\s\S]*no active window[\s\S]*0\.07<small>%[\s\S]*resets/);
+  assert.match(html, /Session · 5h · Gemini[\s\S]*no active window[\s\S]*0\.07<small>%[\s\S]*resets/);
   assert.match(html, /Claude &amp; GPT[\s\S]*unavailable[\s\S]*100<small>%[\s\S]*reset unknown/);
   assert.match(html, /agy unavailable/);
   assert.match(status, /agy error/);

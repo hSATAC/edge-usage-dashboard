@@ -10,7 +10,7 @@ const DEFAULTS = {
   refreshSeconds: 60,
   claude: { command: "cswap", accounts: {} },
   codex: { command: "codex", label: "Codex" },
-  antigravity: { enabled: false, command: "agy", plan: null },
+  antigravity: { enabled: false, command: "agy", label: "personal", plan: null },
   display: { width: 2560, height: 720 },
 };
 
