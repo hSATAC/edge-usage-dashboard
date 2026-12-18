@@ -128,14 +128,15 @@ function rightSide(w, now, compact) {
     </div>`;
 }
 
-function row(label, w, now, { compact = false, formatPercent = Math.round, showUnavailable = false } = {}) {
+function row(label, w, now, { compact = false, showUnavailable = false } = {}) {
   if (!w && !showUnavailable) return "";
+  const percent = w ? Math.round(w.usedPercent) : null;
   return `
     <div class="row">
       <div class="row-top">
         <div class="row-left">
           <div class="label">${escapeHtml(label)}</div>
-          <div class="hero${w?.usedPercent ? "" : " zero"}">${w ? `${formatPercent(w.usedPercent)}<small>%</small>` : "—"}</div>
+          <div class="hero${percent ? "" : " zero"}">${w ? `${percent}<small>%</small>` : "—"}</div>
         </div>
         ${w ? rightSide(w, now, compact) : '<div class="meta muted">unavailable</div>'}
       </div>
@@ -219,15 +220,8 @@ function codexCard(c, now) {
     </section>`;
 }
 
-/** agy can report tiny fractions even when its text output rounds to 100% remaining. */
-function quotaPercent(used) {
-  if (used > 0 && used < 0.01) return "&lt;0.01";
-  if (used > 99.99 && used < 100) return "&gt;99.99";
-  return Number(used.toFixed(used < 1 || used > 99 ? 2 : 1));
-}
-
 function quotaWindow(label, w, now, compact = false) {
-  return row(label, w, now, { compact, formatPercent: quotaPercent, showUnavailable: true });
+  return row(label, w, now, { compact, showUnavailable: true });
 }
 
 function antigravityCard(a, now) {

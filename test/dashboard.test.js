@@ -55,7 +55,20 @@ test("Gemini uses two full rows before the paired third-party meters regardless 
   assert.equal(other.match(/class="track"/g)?.length, 2);
 });
 
-test("the quota card distinguishes small usage, idle, exhausted and missing windows", async () => {
+test("Antigravity rounds both main and paired percentages to whole numbers", async () => {
+  const { html } = await dashboard({
+    data: {
+      groups: [
+        { name: "Gemini Models", session: { usedPercent: 0.0684 }, weekly: { usedPercent: 23.5 } },
+        { name: "Claude and GPT models", session: { usedPercent: 42.4 }, weekly: { usedPercent: 99.999 } },
+      ],
+    },
+  });
+  const values = [...html.matchAll(/class="hero[^"]*">([^<]+)<small>%/g)].map((match) => match[1]);
+  assert.deepEqual(values, ["0", "24", "42", "100"]);
+});
+
+test("the quota card keeps the reset countdown when small usage rounds to zero", async () => {
   const { html, status } = await dashboard({
     plan: "Google AI Pro", error: "agy unavailable",
     data: {
@@ -70,7 +83,7 @@ test("the quota card distinguishes small usage, idle, exhausted and missing wind
     },
   });
   assert.match(html, /Google AI Pro/);
-  assert.match(html, /Session · 5h · Gemini[\s\S]*no active window[\s\S]*0\.07<small>%[\s\S]*resets/);
+  assert.match(html, /Session · 5h · Gemini[\s\S]*no active window[\s\S]*Weekly · Gemini[\s\S]*>0<small>%[\s\S]*resets/);
   assert.match(html, /Claude &amp; GPT[\s\S]*unavailable[\s\S]*100<small>%[\s\S]*reset unknown/);
   assert.match(html, /agy unavailable/);
   assert.match(status, /agy error/);
