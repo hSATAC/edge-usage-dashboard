@@ -12,16 +12,19 @@ Codex card also charts tokens per day for the last two weeks and shows each
 same stubs for promotional usage-limit resets (what Claude Code offers as
 `/limit-reset`) when cswap reports them: that needs a cswap with the
 `usage.resetGrants` setting (see the fork note under Requirements).
+An optional Antigravity card shows the 5-hour and weekly quotas shared by
+models in each group, including Gemini on Google AI Pro.
 
 The dashboard never touches a token. cswap owns the Claude credentials and
 paces the upstream requests; the `codex` CLI owns the ChatGPT credential and
-answers over its local JSON-RPC `app-server`. After a Claude login renewal,
+answers over its local JSON-RPC `app-server`. The `agy` CLI handles Google
+sign-in and reports quota as JSON. After a Claude login renewal,
 the collector can ask cswap to sync the active account.
 
 ```
 cswap list --json ─┐
-                    ├─▶ collector (Node, 127.0.0.1:8790) ─▶ /api/usage.json ─▶ web/ (Chrome kiosk on the EDGE)
-codex app-server ──┘
+codex app-server ──┼─▶ collector (Node, 127.0.0.1:8790) ─▶ /api/usage.json ─▶ web/ (Chrome kiosk on the EDGE)
+agy usage --json ──┘
 
 Hammerspoon watches the display set: it opens the kiosk when the EDGE appears and closes it when the EDGE is unplugged.
 ```
@@ -69,8 +72,25 @@ running: the page is served by the collector itself.
 | `claude.accounts.<alias or number>` | Optional `label` and `plan` text shown per account. Accounts not listed use their cswap alias. |
 | `codex.command` | Path to `codex`. |
 | `codex.label` | Account label shown in the Codex card. |
+| `antigravity.enabled` | Show Antigravity quotas and poll the CLI every `refreshSeconds`. Defaults to `false`. |
+| `antigravity.command` | Path to the Antigravity CLI. Defaults to `agy`. |
+| `antigravity.plan` | Optional display text such as `Google AI Pro`. The usage report omits the plan name. |
 | `display.width`, `display.height` | Size of the target display; the kiosk script finds it by size. |
 | `display.chrome` | Path to the Chrome binary. |
+
+## Antigravity quotas (optional)
+
+Sign in with your Google account in Antigravity CLI v1.5.22 or later and
+check [`agy usage --json`](https://antigravity.google/docs/cli/commands/usage/)
+from a shell. This command requires account sign-in and is unavailable
+with a Gemini API key. Set `antigravity.enabled` to `true` in `config.json`,
+restart the collector, and reload the page. If the LaunchAgent cannot find
+`agy`, set `antigravity.command` to the full path printed by `command -v agy`.
+
+The card shows the percentage **used** in each model group's shared
+Antigravity quota. Other Google products track usage separately. You can
+check your [AI credits balance](https://antigravity.google/docs/cli/commands/credits/)
+with `/credits` in the CLI.
 
 ## Run at login
 
@@ -146,6 +166,20 @@ the login expiry.
     },
     "usage": { "daily": [ { "date": "2026-09-17", "tokens": 6801234 } ], "streakDays": 4, "fetchedAt": "…" },
     "error": null, "updatedAt": "…"
+  },
+  "antigravity": {
+    "plan": "Google AI Pro",
+    "data": {
+      "groups": [
+        {
+          "name": "Gemini Models",
+          "session": { "usedPercent": 0, "resetsAt": null, "windowMinutes": 300, "pace": null },
+          "weekly": { "usedPercent": 0.0684, "resetsAt": "…", "windowMinutes": 10080, "pace": null }
+        }
+      ],
+      "fetchedAt": "…"
+    },
+    "error": null, "updatedAt": "…"
   }
 }
 ```
@@ -158,7 +192,14 @@ limits the backend returns besides the main one (empty when there are none). `co
 covering the last 30 days, and the backend rolls up whole days, so the newest
 bucket is normally yesterday.
 
-Errors from either source are reported next to the last good data, never in
+`antigravity` is `null` when disabled. The collector reads
+`command.data.groups[].buckets[]` by `window` (`5h` or `weekly`), converts
+`remaining_fraction` to `(1 - remaining_fraction) * 100`, and maps
+`reset_time` to `resetsAt`. A window without a fraction is `null`. If no
+window has a percentage, the collector reports an error and keeps the
+previous reading.
+
+Errors from any source are reported next to the last good data, never in
 place of it. Codex errors stay on one line with full details in a tooltip, so
 they cannot push the Claude reset tickets below the display. The page shows
 an amber "updated … · cswap error" marker when a source fails or the collector

@@ -1,7 +1,7 @@
 {
   "name": "edge-usage-dashboard",
   "version": "0.1.0",
-  "description": "Always-on usage dashboard for a Corsair XENEON EDGE (2560x720): Claude accounts via cswap, Codex via codex app-server.",
+  "description": "Always-on usage dashboard for a Corsair XENEON EDGE (2560x720) with Claude, Codex and optional Antigravity quotas.",
   "type": "module",
   "private": true,
   "engines": {

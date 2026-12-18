@@ -9,6 +9,7 @@
   --ink-5: #6f7684;
   --claude: #cc785c;
   --codex: #3fb8a8;
+  --antigravity: #8ab4f8;
   --critical: #d03b3b;
   --critical-ink: #ff7a7a;
   --warning: #fab219;
@@ -47,6 +48,7 @@ body { font-family: var(--sans); color: var(--ink); }
   --accent: var(--claude);
 }
 .card.codex { --accent: var(--codex); }
+.card.antigravity { --accent: var(--antigravity); }
 .card > * { flex-shrink: 0; }
 
 .card-head { display: flex; align-items: center; justify-content: space-between; }
@@ -102,6 +104,15 @@ body { font-family: var(--sans); color: var(--ink); }
 .sub .meta { font-size: 19px; }
 .sub .track { height: 8px; }
 
+/* Antigravity reports a pair of shared windows for each model group. */
+.quota-group { display: grid; gap: 14px; }
+.group-name { display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 600; color: var(--ink-2); }
+.group-name::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.quota-group .label { font-size: 17px; }
+.quota-group .hero { font-size: 60px; }
+.quota-group .hero small { font-size: 28px; }
+.quota-group .meta { min-height: 2.6em; text-align: left; font-size: 20px; line-height: 1.3; }
+
 .foot {
   margin-top: auto; display: flex; align-items: center; justify-content: space-between;
   padding-top: 18px; border-top: 1px solid var(--line);
@@ -153,3 +164,24 @@ body { font-family: var(--sans); color: var(--ink); }
 /* Error details remain in the tooltip/API without growing the shared card row. */
 .error { font-size: 19px; line-height: 1.3; color: var(--warning); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta .muted { color: var(--ink-5); }
+
+/* The EDGE can fit four cards with narrower gutters and more compact tickets. */
+.compact { gap: 20px; }
+.compact .card { padding-inline: 26px; }
+.compact .card:has(.error) { padding-block: 22px; gap: 8px; }
+.compact .card-side:has(.age) { flex-direction: column-reverse; align-items: flex-end; gap: 2px; }
+.compact .card-side:has(.age) .badge { padding: 0; border: none; }
+.compact .foot { padding-top: 14px; }
+.compact .stubs { gap: 10px; }
+.compact .stub { font-size: 17px; gap: 8px; padding-inline: 12px; white-space: nowrap; }
+.compact .stubs:has(.stub:nth-child(3)) .stub { flex-direction: column; align-items: center; gap: 2px; font-size: 16px; padding: 4px 10px; }
+.compact .stubs:has(.stub:nth-child(3)) .stub-tear { display: none; }
+.compact .sub { gap: 8px; padding-top: 0; }
+.compact .sub .hero { font-size: 48px; }
+.compact .chart { min-height: 120px; gap: 6px; }
+.compact .plot { min-height: 60px; padding-top: 26px; }
+.compact .chart .label { font-size: 17px; letter-spacing: 0.08em; }
+.compact .chart .meta { font-size: 19px; }
+.compact .bar-value { font-size: 16px; }
+/* Yesterday's total is already in the header. Let an adjacent peak keep its label. */
+.compact .bar-slot:has(.bar-value) + .bar-slot:last-child .bar-value { display: none; }

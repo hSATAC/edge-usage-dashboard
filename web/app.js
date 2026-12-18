@@ -225,6 +225,48 @@ function codexCard(c, now) {
     </section>`;
 }
 
+/** agy can report tiny fractions even when its text output rounds to 100% remaining. */
+function quotaPercent(used) {
+  if (used > 0 && used < 0.01) return "&lt;0.01";
+  if (used > 99.99 && used < 100) return "&gt;99.99";
+  return Number(used.toFixed(used < 1 || used > 99 ? 2 : 1));
+}
+
+function quotaWindow(label, w, now) {
+  if (!w) return `<div class="row"><div class="label">${label}</div><div class="meta muted">unavailable</div></div>`;
+  let detail = `<span class="muted">${w.usedPercent === 0 ? idleText(w) : "reset unknown"}</span>`;
+  if (w.usedPercent > 0 && w.resetsAt) {
+    detail = `resets <b>${resetClock(w.resetsAt, now)}</b><br>in <b>${countdown(w.resetsAt, now)}</b>`;
+  }
+  return `
+    <div class="row">
+      <div class="label">${label}</div>
+      <div class="hero${w.usedPercent === 0 ? " zero" : ""}">${quotaPercent(w.usedPercent)}<small>%</small></div>
+      ${meter(w, now)}
+      <div class="meta">${detail}</div>
+    </div>`;
+}
+
+function antigravityCard(a, now) {
+  const groups = (a.data?.groups ?? []).map((g) => `
+    <div class="quota-group">
+      <div class="group-name">${escapeHtml(g.name)}</div>
+      <div class="sub-grid">
+        ${quotaWindow("Session · 5h", g.session, now)}
+        ${quotaWindow("Weekly", g.weekly, now)}
+      </div>
+    </div>`).join("");
+  return `
+    <section class="card antigravity">
+      <div class="card-head">
+        <div class="card-title"><span class="dot"></span><span class="account">Antigravity</span></div>
+        ${a.plan ? `<span class="badge">${escapeHtml(a.plan)}</span>` : ""}
+      </div>
+      ${a.error ? errorMessage(a.error) : ""}
+      ${groups || (a.error ? "" : '<div class="meta muted">Waiting for agy usage…</div>')}
+    </section>`;
+}
+
 /** Tokens per day for the last completed days; the backend rolls up whole days, so the newest bar is yesterday. */
 function dailyChart(usage, now) {
   if (!usage) return "";
@@ -285,7 +327,9 @@ function render() {
   const now = new Date();
   const alignFoot = state.claude.accounts.some((a) => a.resetCredits);
   const cards = [...state.claude.accounts.map((a) => claudeCard(a, now, alignFoot)), codexCard(state.codex, now)];
+  if (state.antigravity) cards.push(antigravityCard(state.antigravity, now));
   const el = document.getElementById("cards");
+  el.classList.toggle("compact", cards.length >= 4);
   el.style.gridTemplateColumns = `repeat(${cards.length}, minmax(0, 1fr))`;
   el.innerHTML = cards.join("");
 }
@@ -301,7 +345,7 @@ function renderHeader() {
   }
   const ageS = Math.max(0, Math.round((now - new Date(state.generatedAt)) / 1000));
   const stale = ageS > state.refreshSeconds * 3;
-  const errors = [state.claude.error && "cswap", state.codex.error && "codex"].filter(Boolean);
+  const errors = [state.claude.error && "cswap", state.codex.error && "codex", state.antigravity?.error && "agy"].filter(Boolean);
   updated.textContent = `updated ${ageS}s ago${errors.length ? ` · ${errors.join(", ")} error` : ""}`;
   updated.classList.toggle("stale", stale || errors.length > 0);
 }
