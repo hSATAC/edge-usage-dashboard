@@ -1,6 +1,6 @@
 # EDGE Usage Dashboard
 
-![Two Claude accounts and one Codex account on the 2560x720 strip](docs/screenshot.png)
+![The 2560×720 dashboard showing sample usage for two Claude accounts, Codex, and Antigravity with Google AI Pro](docs/screenshot.png)
 
 An always-on usage strip for a Corsair XENEON EDGE (2560x720) driven by a Mac.
 It shows the rate-limit windows of every Claude account managed by
