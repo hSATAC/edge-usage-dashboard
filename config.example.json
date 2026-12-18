@@ -19,6 +19,11 @@
     "command": "codex",
     "label": "personal"
   },
+  "antigravity": {
+    "enabled": false,
+    "command": "agy",
+    "plan": "Google AI Pro"
+  },
   "display": {
     "width": 2560,
     "height": 720,

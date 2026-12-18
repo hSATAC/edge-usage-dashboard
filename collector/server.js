@@ -5,6 +5,7 @@ import path from "node:path";
 import { loadConfig, ROOT } from "./config.js";
 import { createClaudeReader } from "./cswap.js";
 import { CodexClient } from "./codex.js";
+import { createAntigravityReader } from "./antigravity.js";
 
 const WEB_DIR = path.join(ROOT, "web");
 const MIME = {
@@ -23,6 +24,7 @@ const USAGE_REFRESH_SECONDS = 600;
 const cfg = await loadConfig();
 const readClaudeAccounts = createClaudeReader(cfg.claude);
 const codex = new CodexClient(cfg.codex);
+const readAntigravity = cfg.antigravity.enabled ? createAntigravityReader(cfg.antigravity) : null;
 
 /** Last known good data per provider; errors are reported next to the data, never in place of it. */
 const state = {
@@ -30,6 +32,7 @@ const state = {
   refreshSeconds: cfg.refreshSeconds,
   claude: { accounts: [], error: null, updatedAt: null },
   codex: { label: cfg.codex.label, data: null, usage: null, error: null, updatedAt: null },
+  antigravity: readAntigravity ? { plan: cfg.antigravity.plan, data: null, error: null, updatedAt: null } : null,
 };
 
 codex.onRateLimits = (data) => {
@@ -40,6 +43,7 @@ codex.onRateLimits = (data) => {
 };
 
 async function refresh() {
+  if (readAntigravity) refreshAntigravity();
   const [claude, codexResult] = await Promise.allSettled([readClaudeAccounts(), codex.readRateLimits()]);
   if (claude.status === "fulfilled") {
     state.claude = { accounts: claude.value, error: null, updatedAt: new Date().toISOString() };
@@ -55,6 +59,17 @@ async function refresh() {
   }
   state.generatedAt = new Date().toISOString();
   log(summary());
+}
+
+// Keep the other cards responsive while the CLI checks the account quota.
+async function refreshAntigravity() {
+  try {
+    const data = await readAntigravity();
+    state.antigravity = { ...state.antigravity, data, error: null, updatedAt: data.fetchedAt };
+  } catch (err) {
+    state.antigravity.error = err.message;
+    log(`agy error: ${err.message}`);
+  }
 }
 
 async function refreshUsage() {

@@ -10,6 +10,7 @@ const DEFAULTS = {
   refreshSeconds: 60,
   claude: { command: "cswap", accounts: {} },
   codex: { command: "codex", label: "Codex" },
+  antigravity: { enabled: false, command: "agy", plan: null },
   display: { width: 2560, height: 720 },
 };
 
@@ -28,6 +29,7 @@ export async function loadConfig() {
     ...user,
     claude: { ...DEFAULTS.claude, ...user.claude },
     codex: { ...DEFAULTS.codex, ...user.codex },
+    antigravity: { ...DEFAULTS.antigravity, ...user.antigravity },
     display: { ...DEFAULTS.display, ...user.display },
   };
 }
